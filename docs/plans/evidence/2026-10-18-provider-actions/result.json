@@ -1,0 +1,27 @@
+{
+  "provider": {
+    "id": 1,
+    "name": "验收供应商",
+    "preset_key": "custom",
+    "protocol": "openai",
+    "base_url": "https://provider.accept/v1",
+    "credential_source": "api_key",
+    "has_api_key": true,
+    "api_key_masked": "sk-a****cret",
+    "config_revision": 1,
+    "enabled": true,
+    "last_test_status": "ok",
+    "last_test_at": "2026-10-19T16:44:00.930034",
+    "last_test_error": "",
+    "balance_amount": null,
+    "balance_error": "",
+    "balance_updated_at": null,
+    "latency_ms": null,
+    "latency_error": "",
+    "latency_updated_at": null
+  },
+  "upstream_requests": [],
+  "console_errors": [],
+  "page_errors": [],
+  "api_5xx": []
+}

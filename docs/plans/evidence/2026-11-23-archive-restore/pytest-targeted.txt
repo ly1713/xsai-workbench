@@ -1,0 +1,4 @@
+$ python -m pytest tests/test_audit_ui_styles.py tests/test_followed_creators_api.py -q
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+34 passed, 30 warnings in 9.90s

@@ -1,0 +1,43 @@
+{
+ "rows": {
+  "src": {
+   "ret": [
+    1.0,
+    1.0
+   ],
+   "err": ""
+  },
+  "按高度720-c30": {
+   "ret": [
+    0.704,
+    0.742
+   ],
+   "err": ""
+  },
+  "按高度480-c34": {
+   "ret": [
+    0.063,
+    0.091
+   ],
+   "err": ""
+  },
+  "按短边640-c30": {
+   "ret": [
+    0.991,
+    0.987
+   ],
+   "err": ""
+  },
+  "按短边720-c28": {
+   "ret": [
+    0.996,
+    0.996
+   ],
+   "err": ""
+  }
+ },
+ "src": {
+  "6.0": "用ML混合检测技术扫描840+个平台\n\nPYPI V2.5.0 BUILD PASSING PYTHON 3.10 | 3.11 | 3.12 | 3.13 Stars LICENSE MIT\n\n亮点\n\n- 840+ 个平台异步秒级扫描\n- ML + 启发式检测 — 一个融合了30个结构信号（HTTP状态、DOM形状、关键词、指纹）的训练模型，而不是简单的状态码检查\n- 个人资料提取 — 从每个命中点抓取显示名称、简介和头像（OpenGraph / JSON-LD / 特定站点CSS）\n- 跨站关联 — 通过头像哈希、简介、共享链接、名字聚类相似的个人资料（--correlate）\n- 递归扩展 — 在简介中跟随关联用户合并重新扫描它们（--recurse-depth N）\n- 域名检查 — <username>.[com,io,net...] 是否注册且可用？（--domains）\n- 监视模式 — 在一定时间间隔重新扫描并报告变化，可发送至 webhook（--watch 6h --notify <url>）\n- 可恢复扫描 — 检查点进度并在中断后继续（--resume file.jsonl）\n- 现代终端用户界面 — 实时进度、排序结果表格和摘要面板（由 rich 驱动）；以及交互式浏览器（aliens_eye tui，可选附加功能）\n- MCP 服务器 — 将扫描暴露给 LLM 代理（aliens_eye serve，可选附加功能）\n- 代理与 Tor 支持 — --proxy socks5://... 或直接使用 --tor\n- 站点过滤 — --site github,reddit，--exclude-site，--no-nsfw，以及即插即用的 sites.d/ 插件站点地图\n- 校准自检 — aliens_eye selfcheck 报告每个站点的精确度 / 召回率 / F1 / 误报率\n- 可重复评估 — 记录一次冻结的响应语料库，然后重播以获得一致的指标运行结果（aliens_eye corpus record / selfcheck --corpus）\n- 消融实验与基线比较 — aliens_eye eval ablate 使用自助法置信区间对检测器配置进行评分；eval external 在相同存储的响应上对比 Sherlock / Maigret / WhatsMyName 规则\n- 可重新训练 + 主动学习 — 使用 aliens_eye train 重新训练，或使用 aliens_eye label 手动标记不确定命中项\n- 报告(I/HTML,o) 支持 JSON、CSV、HTML、Markdown、PDF 和图形格式（GEXF、Mermaid、Maltego CSV）\n- Playwright 备用方案，用于 JavaScript 密集页面（可选附加功能）\n\n厉害的不是扫描范围",
+  "18.0": "用ML混合检测技术扫描840+个平台\n\nPYPI V2.6.0 BUILD PASSING PYTHON 3.10 | 3.11 | 3.12 | 3.13 stars LICENSE MIT\n\n亮点\n\n- 840+ 个平台异步秒级扫描\n- ML + 启发式检测 — 一个结合了30个结构信号（HTTP状态、DOM形状、关键词、指纹）的训练模型，而不是简单的状态码检查\n- 个人资料提取 — 从每个命中点抓取显示名称、简介和头像（OpenGraph / JSON-LD / 特定站点CSS）\n- 跨站关联 — 通过头像哈希、简介、共享链接、名字聚类相似的个人资料（--correlate）\n- 递归扩展 — 在简介中跟随关联用户名并重新扫描它们（--recurse-depth N）\n- 域名检查 — <username>.{com,io,net...} 是否注册且可用？（--domains）\n- 监视模式 — 在一定时间间隔重新扫描并报告变化，可发送至 webhook（--watch 6h --notify curl= ）\n- 可恢复扫描 — 检查点进度并在中断后继续（--resume file.jsonl）\n- 现代终端用户界面 — 实时进度、排序结果表格和摘要面板（由 rich 驱动）；以及交互式浏览器（aliens_eye tui，可选附加功能）\n- MCP 服务器 — 将扫描暴露给 LLM 代理（aliens_eye serve，可选附加功能）\n- 代理与 Tor 支持 — --proxy socks5://... 或直接使用 --tor\n- 站点过滤 — --site github,reddit，--exclude-site，--no-nsfw，以及即插即用的 sites.d/ 插件站点地图\n- 校准自检 — aliens_eye selfcheck 报告每个站点的精确度 / 召回率 / F1 / 误报率\n- 可重复评估 — 记录一次冻结的响应语料库，然后重播以获得一致的指标运行结果（aliens_eye corpus record / selfcheck --corpus）\n- 消融实验与基线比较 — aliens_eye eval ablate 使用自助法置信区间对检测器配置进行评分；eval external 在相同存储的响应上对比 Sherlock / Maigret / WhatsMyName 规则\n- 可重新训练 + 主动学习 — 使用 aliens_eye train 重新训练，或使用 aliens_eye label 手动标记不确定命中项\n- 报告(/HTML) 支持 JSON、CSV、HTML、Markdown、PDF 和图表格式（GEXF、Mermaid、Maltego CSV）\n- Playwright 备用方案，用于 JavaScript 密集页面（可选附加功能）\n\n还是单纯的用户名撞名"
+ }
+}

@@ -1,0 +1,16 @@
+2026-11-23 19:17:31,523 INFO platform.worker worker 启动，并发槽 1
+2026-11-23 19:17:31,587 INFO platform.worker 旧模型配置：未发现旧版 llm_* 配置
+/www/wwwroot/xsai-workbench/platform-api/app/workers/runner.py:282: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  hb.value = datetime.utcnow().isoformat()
+/www/wwwroot/xsai-workbench/platform-api/app/workers/runner.py:229: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  hb.value = _dt.utcnow().isoformat()
+2026-11-23 19:17:49,720 INFO platform.worker 处理任务 #1 breakdown (第 1 次)
+2026-11-23 19:17:49,792 WARNING platform.worker 任务 #1 不可重试失败: 文字分析没有可用模型
+2026-11-23 19:17:59,883 INFO platform.worker 处理任务 #2 breakdown (第 1 次)
+2026-11-23 19:18:05,014 INFO httpx HTTP Request: POST http://192.0.2.11:4180/v1/chat/completions "HTTP/1.1 200 OK"
+2026-11-23 19:21:31,776 WARNING platform.breakdown 拆解改由平台兜底 asset=3 原因=外部 agent「abandon-agent」认领 1 次均未回传
+2026-11-23 19:21:31,777 INFO platform.worker 拆解租约回收 released=0 exhausted=0 fallback=1
+2026-11-23 19:21:31,820 INFO platform.worker 处理任务 #3 breakdown (第 1 次)
+2026-11-23 19:21:37,572 INFO httpx HTTP Request: POST http://192.0.2.11:4180/v1/chat/completions "HTTP/1.1 200 OK"
+2026-11-23 19:34:40,127 INFO platform.worker 处理任务 #4 breakdown (第 1 次)
+2026-11-23 19:34:47,291 INFO httpx HTTP Request: POST http://192.0.2.11:4180/v1/chat/completions "HTTP/1.1 200 OK"

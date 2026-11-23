@@ -1,0 +1,57 @@
+{
+  "subscription_after_toggle": {
+    "id": 1,
+    "account_id": 1,
+    "platform": "douyin",
+    "source_type": "favorite",
+    "remote_id": "favorite-1",
+    "title": "验收收藏",
+    "enabled": true,
+    "sync_videos": false,
+    "auto_download": false,
+    "interval_minutes": 45,
+    "subdir_template": "{platform}/{account}/{creator}/{date}",
+    "storage_root_id": 1,
+    "min_play": 0,
+    "publish_after_days": 0,
+    "max_items": 50,
+    "only_new": false,
+    "download_quality": "1080",
+    "comment_mode": "force",
+    "auto_transcribe": false,
+    "auto_analyze": true,
+    "last_sync_at": null,
+    "deleted_at": null,
+    "creator_avatar": ""
+  },
+  "patch_requests": [
+    {
+      "url": "http://127.0.0.1:5202/api/subscriptions/1",
+      "body": {
+        "enabled": false
+      }
+    },
+    {
+      "url": "http://127.0.0.1:5202/api/subscriptions/1",
+      "body": {
+        "enabled": true
+      }
+    },
+    {
+      "url": "http://127.0.0.1:5202/api/subscriptions/1",
+      "body": {
+        "only_new": false
+      }
+    }
+  ],
+  "qr_requests": [
+    {
+      "platform": "douyin",
+      "display_name": "",
+      "account_id": 1
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "api_5xx": []
+}

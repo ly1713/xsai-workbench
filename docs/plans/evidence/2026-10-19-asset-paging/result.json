@@ -1,0 +1,22 @@
+{
+  "header_text": "共 70 条 · 视频可播放，文章可阅读",
+  "first_page_cards": 60,
+  "pager_text": "第 1 / 2 页 · 每页 60 条",
+  "has_next": true,
+  "second_page_cards": 10,
+  "second_page_pager": "第 2 / 2 页 · 每页 60 条",
+  "filtered_cards": 0,
+  "filtered_header": "共 0 条 · 视频可播放，文章可阅读",
+  "after_nav_cards": 60,
+  "after_nav_header": "共 70 条 · 视频可播放，文章可阅读",
+  "platform_select_value": "",
+  "all_clear": true,
+  "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-asset-paging/assets-all-1440.png",
+  "screenshot_nonblank": true,
+  "scroll_width": 1440,
+  "viewport_width": 1440,
+  "console_errors": [],
+  "page_errors": [],
+  "api_5xx": [],
+  "passed": true
+}

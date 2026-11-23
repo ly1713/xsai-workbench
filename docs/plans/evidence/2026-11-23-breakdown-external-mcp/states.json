@@ -1,0 +1,22 @@
+{
+ "states": {
+  "waiting": [
+   "等待外部 Agent 认领。平台已经把料准备好（转录、视频理解、指标、评论）， 外部认领后按契约回传报告。没人认领时到点会自动回收，不需要你处理。 查看怎么接入 Agent"
+  ],
+  "claimed": [
+   "ui-proof-agent 已接管这条素材，租约剩余 29 分钟（到期未被接管前，平台不会再排给它人）。 这期间按钮不可用：重复触发只会产生一条排队记录，不会加快结果。"
+  ],
+  "done": {
+   "hasExternal": true,
+   "hasAgent": true,
+   "hasScore": true,
+   "hasContract": true
+  }
+ },
+ "problems": [],
+ "consoleErrors": [],
+ "consoleWarns": [],
+ "pageErrors": [],
+ "api5xx": [],
+ "polls": 0
+}

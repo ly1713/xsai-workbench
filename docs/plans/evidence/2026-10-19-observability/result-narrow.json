@@ -1,0 +1,38 @@
+{
+  "sse_status": 200,
+  "sse_event": {
+    "id": "5",
+    "data": "{\"asset_id\": 4242, \"download\": \"error\", \"job_id\": 2}"
+  },
+  "logs": [
+    "领取任务 download",
+    "任务失败: upstream unavailable (503)"
+  ],
+  "timeline_visible": true,
+  "log_error_tone": true,
+  "alert_visible": true,
+  "alert_acknowledge_visible": true,
+  "alert_acknowledged": true,
+  "total_text": "2\n全部",
+  "summary_text": "2\n全部\n0\n排队中\n0\n执行中\n2\n失败\n0\n已完成\n每 5 秒自动刷新 · 21:14:21",
+  "scroll_width": 390,
+  "viewport_width": 390,
+  "page_height": 1128,
+  "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-observability/pipeline-narrow.png",
+  "screenshot_size": [
+    390,
+    844
+  ],
+  "screenshot_stddev": [
+    44.34,
+    47.58,
+    47.25
+  ],
+  "screenshot_nonblank": true,
+  "console_errors": [],
+  "page_errors": [],
+  "api_5xx": [],
+  "sse_excerpt": "{\"id\": \"5\", \"data\": \"{\\\"asset_id\\\": 4242, \\\"download\\\": \\\"error\\\", \\\"job_id\\\": 2}\"}",
+  "sse_replayed": true,
+  "passed": true
+}

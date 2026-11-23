@@ -1,0 +1,156 @@
+{
+  "date": "2026-11-03",
+  "feature": "爆款分析能力补齐（分块理解 / 视听信号 / 品类路由 / 两级漏斗 / 爆点判据）",
+  "environment": {
+    "api": "http://127.0.0.1:9100 (uvicorn, PLATFORM_SERVE_FRONTEND=false)",
+    "frontend": "http://127.0.0.1:5173 (vite dev, hash router)",
+    "database": "PostgreSQL dev container (platform-pg-dev)",
+    "db_revision": "0034",
+    "db_in_sync": true,
+    "browser": "Playwright Chromium 1248 (headless), viewport 1440x1100"
+  },
+  "compression_fix_cfg28": {
+    "source": "data/demo_storage/douyin/水球泡/2026-10-05/7693162133374192936/v0300fg10000db1pihvog65lufiu9t3g.mp4",
+    "duration_sec": 1094.658,
+    "input_mb": 93.86,
+    "limit_mb": 15,
+    "result_mb": 14.41,
+    "scale": 720,
+    "video_kbps": 77,
+    "audio_kbps": 25,
+    "elapsed_sec": 313.0,
+    "verdict": "PASS: 首次在 18 分钟素材上压进 15MB 上限（旧实现 25.9MB 必然失败）"
+  },
+  "chunk_encoding_optimization": {
+    "before": {
+      "description": "先 -crf 23 切块再走 _ensure_inline 二压，同一段画面编码两次",
+      "chunk_0_sec": 128.4,
+      "recompress_sec": 83.8,
+      "chunk_1_sec": 101.3,
+      "recompress_sec_1": 62.3,
+      "total_two_chunks_sec": 375.7,
+      "intermediate_chunk_mb": 27.2
+    },
+    "after": {
+      "description": "按目标码率一次编码，输入侧 -ss + 输出侧 -t",
+      "chunk_0_sec": 87.4,
+      "chunk_3_from_855s_sec": 63.8,
+      "output_mb": 13.47,
+      "verdict": "PASS: 单块 211.2s -> 87.4s（-59%），且末块 seek 在输入侧不再从头解码"
+    }
+  },
+  "signal_collection_real_video": {
+    "source": "data/demo_storage/douyin/星算xsai5点xyz/超能阿琦/2026-09-15/v0d00fg10000dakfn8vog65k4puh6brg.mp4",
+    "duration_sec": 545.739,
+    "elapsed_sec": 125.0,
+    "errors": [],
+    "cut_count": 41,
+    "loud_peak_ranges": 12,
+    "cut_dense_ranges": 8,
+    "motion_peak_ranges": 12,
+    "fusion_by_evidence_class": {
+      "words": "[(120,150,0.60,['loud']), (210,240,0.60,['cut']), (240,270,0.60,['cut'])]",
+      "reaction": "[(120,150,2.00,['loud']), (210,240,1.00,['cut']), (240,270,1.00,['cut'])]",
+      "visual": "[(210,240,2.20,['cut']), (240,270,2.20,['cut']), (30,60,1.76,['cut'])]"
+    },
+    "verdict": "PASS: 三套权重对同一素材给出不同排序（words 偏响度、visual 偏切镜），品类路由生效"
+  },
+  "api_contract": {
+    "process_settings_new_keys": {
+      "chunk_threshold_sec": 600,
+      "chunk_seconds": 300,
+      "chunk_overlap_sec": 15,
+      "signals_enabled": true,
+      "prefilter_enabled": false,
+      "prefilter_min_chars": 3000,
+      "prefilter_timeout_sec": 120
+    },
+    "understanding_new_fields": [
+      "understanding_confidence",
+      "evidence_class",
+      "signals",
+      "moments",
+      "chunk_count",
+      "chunk_plan"
+    ],
+    "breakdown_new_fields": [
+      "hook_criteria"
+    ],
+    "generated_types_updated": true
+  },
+  "ui_acceptance": {
+    "settings_process_groups": {
+      "selector": ".proc-group-title",
+      "found": [
+        "长视频分块理解",
+        "视听信号",
+        "两级漏斗（省钱）"
+      ],
+      "count": 3,
+      "screenshot": "settings-process-groups.png"
+    },
+    "settings_hook_criteria": {
+      "selector": ".criteria-row",
+      "rows": 8,
+      "first_row": {
+        "name": "钩子时刻",
+        "id": "hook",
+        "ask": "开头就制造好奇或反差的语句，让人立刻想知道后面讲什么"
+      },
+      "reorder_interaction": {
+        "before": [
+          "钩子时刻",
+          "情绪峰值",
+          "观点炸弹"
+        ],
+        "after": [
+          "情绪峰值",
+          "钩子时刻",
+          "观点炸弹"
+        ],
+        "works": true
+      },
+      "screenshot": "settings-hook-criteria.png"
+    },
+    "settings_validation": {
+      "action": "清空第 1 条判据名称后点击保存",
+      "message": "第 1 条判据的 id / 名称 / 说明都不能为空",
+      "screenshot": "settings-criteria-validation.png"
+    },
+    "asset_understanding_pane": {
+      "asset_id": 82,
+      "evidence_pill": "靠话（转录足以判断）",
+      "chunk_label": "分 2 块理解后汇总",
+      "moment_rows": 8,
+      "moment_sample": "2:00–2:30 | 0.60 | 响度",
+      "signal_cells": 119,
+      "signal_label": "9:06 · 镜头切换 41 次",
+      "screenshots": [
+        "asset-understanding.png",
+        "asset-signal-strip.png"
+      ]
+    },
+    "console_errors": "none (过滤掉演示封面静态资源的 401；无 pageerror、无 API 错误)",
+    "breakdown_hook_matches": {
+      "asset_id": 82,
+      "rows": 3,
+      "known_criteria_translated": [
+        "钩子时刻",
+        "实用价值"
+      ],
+      "unknown_criteria_shown_raw": "nonexistent_id",
+      "screenshot": "breakdown-hook-matches.png",
+      "note": "演示数据，验收后已从开发库删除"
+    }
+  },
+  "tests": {
+    "new_files": [
+      "tests/test_video_chunking.py (10)",
+      "tests/test_video_signals.py (13)",
+      "tests/test_prefilter.py (13)",
+      "tests/test_understand_chunked.py (8)",
+      "tests/test_breakdown_criteria.py (8)"
+    ],
+    "full_suite": "1285 passed, 3 skipped (基线 1268 + 本次新增 17)"
+  }
+}

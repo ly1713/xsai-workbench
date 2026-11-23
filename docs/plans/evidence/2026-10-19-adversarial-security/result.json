@@ -1,0 +1,36 @@
+{
+  "login_status": 200,
+  "headers": {
+    "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "same-origin"
+  },
+  "article_status": 200,
+  "article_html": "<p>正文第一段</p><img src=\"/api/articles/1/images/0?sig=301703cf8eb49cd630135812bae2a381\"/><img src=\"/api/articles/1/images/1?sig=672dbb01ce7ec1bfd0ac63c68163e5e9\"/>",
+  "private_image_removed": true,
+  "proxy_url_present": true,
+  "signed_status": 200,
+  "signed_bytes": 1311,
+  "unsigned_status": 404,
+  "traversal_status": 200,
+  "traversal_body_prefix": "<!doctype html>\n<html lang=\"zh-CN\">\n  <h",
+  "login_title": "星采 Stargather · 素材管理加工",
+  "author_avatar_proxy": true,
+  "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-adversarial-security/assets-security-1440.png",
+  "screenshot_nonblank": true,
+  "front_scroll_width": 1440,
+  "front_viewport_width": 1440,
+  "console_errors": [],
+  "page_errors": [],
+  "bad_password_statuses": [
+    401,
+    401,
+    401,
+    401,
+    401,
+    429
+  ],
+  "avatar_proxy_contract": true,
+  "passed": true
+}

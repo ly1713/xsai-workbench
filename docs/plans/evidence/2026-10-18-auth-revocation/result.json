@@ -1,0 +1,8 @@
+{
+  "logout_old_token_status": 401,
+  "password_change_old_token_status": 401,
+  "token_cleared": true,
+  "console_errors": [],
+  "page_errors": [],
+  "api_5xx": []
+}

@@ -1,0 +1,34 @@
+== 状态 1：等待外部认领 ==
+asset1 当前: done → 先 force 重排成 pending
+GET → pending claim= null executor= external
+等待中文案: ["等待外部 Agent 认领。平台已经把料准备好（转录、视频理解、指标、评论）， 外部认领后按契约回传报告。没人认领时到点会自动回收，不需要你处理。 查看怎么接入 Agent"]
+「等待外部处理」标记: 1
+等待态链接 href: #/ai
+点击后地址: http://127.0.0.1:5199/#/ai ｜MCP 接入 tab: 1
+
+== 状态 2：已被 Agent 认领 ==
+claim → ui-proof-agent attempts= 2 lease_until= 2026-11-23T20:18:30.375595
+GET → doing claim= {
+  agent_name: 'ui-proof-agent',
+  lease_until: '2026-11-23T20:18:30.375595',
+  remaining_minutes: 29,
+  attempts: 2
+}
+认领文案: ["ui-proof-agent 已接管这条素材，租约剩余 29 分钟（到期未被接管前，平台不会再排给它人）。 这期间按钮不可用：重复触发只会产生一条排队记录，不会加快结果。"]
+「已认领」标记: 1 ｜按钮禁用: true
+10 秒内拆解 GET 次数=0（外部模式应为 ~1 次/15s，不该是 3 次/3s）
+
+== 状态 3：外部回传完成 ==
+submit → done external:ui-proof-agent dropped= []
+完成态: {"hasExternal":true,"hasAgent":true,"hasScore":true,"hasContract":true}
+
+== 状态 4：平台兜底完成（internal:fallback）==
+含「兜底」字样: true
+
+== 汇总 ==
+console.error: 0 []
+console.warn : 0 []
+pageerror   : 0 []
+5xx         : 0 []
+问题        : 0 []
+结论: PASS

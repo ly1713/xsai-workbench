@@ -1,0 +1,23 @@
+{
+  "screen": "desktop",
+  "viewport": [
+    1440,
+    900
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "api_5xx": [],
+  "requests": [
+    "POST http://127.0.0.1:5213/api/assets/refresh-metrics/bulk"
+  ],
+  "passed": true,
+  "coverage_text": "播放指标\n1/3\n补抓缺失",
+  "overview_url": "http://127.0.0.1:5213/#/overview",
+  "api_calls": [],
+  "assets_has_unknown": true,
+  "assets_has_backfill_link": true,
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "no_horizontal_overflow": true,
+  "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-21-metric-backfill/metric-backfill-desktop.png"
+}

@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "project": "xsai-volrestore-20261021",
+  "backup_basename": "backup-deploy-audit-20261021-20261021T165910Z.tar.gz",
+  "backup_sha256": "3ebab1f1e8665f98b6f0328efcaa3cf7d6fc5a937096327766e65bcf1943ba2f",
+  "db_marker": "before-backup",
+  "data_marker": "before-backup",
+  "secret_marker": "secret-before",
+  "version_before": {
+    "app_version": "dev",
+    "git_commit": "unknown",
+    "build_time": "unknown",
+    "db_revision": "0032",
+    "db_head": "0032",
+    "db_in_sync": true
+  },
+  "version_after": {
+    "app_version": "dev",
+    "git_commit": "unknown",
+    "build_time": "unknown",
+    "db_revision": "0032",
+    "db_head": "0032",
+    "db_in_sync": true
+  }
+}

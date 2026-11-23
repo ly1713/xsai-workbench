@@ -1,0 +1,87 @@
+{
+  "passed": true,
+  "viewports": {
+    "desktop": {
+      "screen": "desktop",
+      "viewport": [
+        1440,
+        900
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "api_5xx": [],
+      "total_header_responses": [
+        {
+          "url": "http://127.0.0.1:5226/api/assets?platform=&transcribe_status=&content_type=&category=&sort=latest&limit=60&offset=0",
+          "status": 200,
+          "x_total_count": "70"
+        },
+        {
+          "url": "http://127.0.0.1:5226/api/assets?platform=&transcribe_status=&content_type=&category=&sort=latest&limit=60&offset=60",
+          "status": 200,
+          "x_total_count": "70"
+        },
+        {
+          "url": "http://127.0.0.1:5226/api/model-access/calls?limit=50&offset=0",
+          "status": 200,
+          "x_total_count": "3"
+        }
+      ],
+      "passed": true,
+      "assets_first_header": "共 70 条 · 视频可播放，文章可阅读",
+      "assets_first_cards": 60,
+      "assets_second_header": "共 70 条 · 视频可播放，文章可阅读",
+      "assets_second_cards": 10,
+      "calls_total_label": "共 3 条调用",
+      "calls_pager_visible": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "no_horizontal_overflow": true,
+      "screenshots": [
+        "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-21-total-header-wiring/assets-page-2-desktop.png",
+        "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-21-total-header-wiring/calls-total-desktop.png"
+      ]
+    },
+    "narrow": {
+      "screen": "narrow",
+      "viewport": [
+        390,
+        844
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "api_5xx": [],
+      "total_header_responses": [
+        {
+          "url": "http://127.0.0.1:5226/api/assets?platform=&transcribe_status=&content_type=&category=&sort=latest&limit=60&offset=0",
+          "status": 200,
+          "x_total_count": "70"
+        },
+        {
+          "url": "http://127.0.0.1:5226/api/assets?platform=&transcribe_status=&content_type=&category=&sort=latest&limit=60&offset=60",
+          "status": 200,
+          "x_total_count": "70"
+        },
+        {
+          "url": "http://127.0.0.1:5226/api/model-access/calls?limit=50&offset=0",
+          "status": 200,
+          "x_total_count": "3"
+        }
+      ],
+      "passed": true,
+      "assets_first_header": "共 70 条 · 视频可播放，文章可阅读",
+      "assets_first_cards": 60,
+      "assets_second_header": "共 70 条 · 视频可播放，文章可阅读",
+      "assets_second_cards": 10,
+      "calls_total_label": "共 3 条调用",
+      "calls_pager_visible": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "no_horizontal_overflow": true,
+      "screenshots": [
+        "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-21-total-header-wiring/assets-page-2-narrow.png",
+        "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-21-total-header-wiring/calls-total-narrow.png"
+      ]
+    }
+  }
+}

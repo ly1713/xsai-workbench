@@ -1,0 +1,16 @@
+{
+  "legacy_visible": true,
+  "legacy_text": "旧版配置已认领，仍有模型待检测\n待检测工作：文字分析、封面判类、视频理解",
+  "legacy_claimed": true,
+  "no_duplicate_model_picker": true,
+  "scroll_width": 1440,
+  "viewport_width": 1440,
+  "assignment_probe_action": true,
+  "narrow_scroll_width": 390,
+  "narrow_viewport_width": 390,
+  "console_errors": [],
+  "page_errors": [],
+  "api_5xx": [],
+  "legacy_message_accurate": true,
+  "passed": true
+}

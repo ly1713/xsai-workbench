@@ -1,0 +1,14 @@
+验收供应商
+已启用
+https://provider.accept/v1
+密钥 sk-a****cret
+连接测试：[Errno -2] Name or service not known
+余额
+—
+延迟
+—
+测试连接
+读取模型
+编辑
+停用
+删除

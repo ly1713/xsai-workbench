@@ -1,0 +1,752 @@
+{
+  "passed": true,
+  "viewports": {
+    "narrow": {
+      "screen": "narrow",
+      "viewport": [
+        390,
+        844
+      ],
+      "chrome": "/home/ztb/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome",
+      "pages": [
+        {
+          "slug": "overview",
+          "title": "总览",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "innerWidth": 390,
+          "mainWidth": 390,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/overview-narrow.png",
+          "screenshot_size": [
+            390,
+            844
+          ],
+          "screenshot_stddev": [
+            54.02,
+            55.74,
+            57.8
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "accounts",
+          "title": "账号中心",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "innerWidth": 390,
+          "mainWidth": 390,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/accounts-narrow.png",
+          "screenshot_size": [
+            390,
+            844
+          ],
+          "screenshot_stddev": [
+            50.22,
+            53.93,
+            53.16
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "crawl",
+          "title": "关键词采集",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "innerWidth": 390,
+          "mainWidth": 390,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/crawl-narrow.png",
+          "screenshot_size": [
+            390,
+            844
+          ],
+          "screenshot_stddev": [
+            49.74,
+            54.27,
+            53.36
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "followed-creators",
+          "title": "关注列表",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "innerWidth": 390,
+          "mainWidth": 390,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/followed-creators-narrow.png",
+          "screenshot_size": [
+            390,
+            844
+          ],
+          "screenshot_stddev": [
+            52.88,
+            56.71,
+            55.85
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "assets",
+          "title": "素材库",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "innerWidth": 390,
+          "mainWidth": 390,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/assets-narrow.png",
+          "screenshot_size": [
+            390,
+            844
+          ],
+          "screenshot_stddev": [
+            44.86,
+            46.6,
+            46.17
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "pipeline",
+          "title": "处理队列",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "innerWidth": 390,
+          "mainWidth": 390,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/pipeline-narrow.png",
+          "screenshot_size": [
+            390,
+            844
+          ],
+          "screenshot_stddev": [
+            50.71,
+            51.94,
+            51.15
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "models",
+          "title": "模型接入",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "innerWidth": 390,
+          "mainWidth": 390,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/models-narrow.png",
+          "screenshot_size": [
+            390,
+            844
+          ],
+          "screenshot_stddev": [
+            53.28,
+            57.78,
+            57.09
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "ai",
+          "title": "AI 接入",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "innerWidth": 390,
+          "mainWidth": 390,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/ai-narrow.png",
+          "screenshot_size": [
+            390,
+            844
+          ],
+          "screenshot_stddev": [
+            39.59,
+            43.72,
+            43.04
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "system",
+          "title": "系统设置",
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "innerWidth": 390,
+          "mainWidth": 390,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/system-narrow.png",
+          "screenshot_size": [
+            390,
+            844
+          ],
+          "screenshot_stddev": [
+            44.11,
+            48.36,
+            47.43
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        }
+      ],
+      "nav_ok": true,
+      "console_errors": [],
+      "page_errors": [],
+      "api_5xx": [],
+      "passed": true
+    },
+    "tablet": {
+      "screen": "tablet",
+      "viewport": [
+        768,
+        1024
+      ],
+      "chrome": "/home/ztb/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome",
+      "pages": [
+        {
+          "slug": "overview",
+          "title": "总览",
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "innerWidth": 768,
+          "mainWidth": 768,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/overview-tablet.png",
+          "screenshot_size": [
+            768,
+            1024
+          ],
+          "screenshot_stddev": [
+            45.58,
+            49.85,
+            50.56
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "accounts",
+          "title": "账号中心",
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "innerWidth": 768,
+          "mainWidth": 768,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/accounts-tablet.png",
+          "screenshot_size": [
+            768,
+            1024
+          ],
+          "screenshot_stddev": [
+            36.36,
+            38.7,
+            38.06
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "crawl",
+          "title": "关键词采集",
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "innerWidth": 768,
+          "mainWidth": 768,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/crawl-tablet.png",
+          "screenshot_size": [
+            768,
+            1024
+          ],
+          "screenshot_stddev": [
+            36.04,
+            38.92,
+            38.21
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "followed-creators",
+          "title": "关注列表",
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "innerWidth": 768,
+          "mainWidth": 768,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/followed-creators-tablet.png",
+          "screenshot_size": [
+            768,
+            1024
+          ],
+          "screenshot_stddev": [
+            40.38,
+            42.37,
+            41.79
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "assets",
+          "title": "素材库",
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "innerWidth": 768,
+          "mainWidth": 768,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/assets-tablet.png",
+          "screenshot_size": [
+            768,
+            1024
+          ],
+          "screenshot_stddev": [
+            45.27,
+            46.32,
+            45.98
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "pipeline",
+          "title": "处理队列",
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "innerWidth": 768,
+          "mainWidth": 768,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/pipeline-tablet.png",
+          "screenshot_size": [
+            768,
+            1024
+          ],
+          "screenshot_stddev": [
+            36.97,
+            37.8,
+            37.16
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "models",
+          "title": "模型接入",
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "innerWidth": 768,
+          "mainWidth": 768,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/models-tablet.png",
+          "screenshot_size": [
+            768,
+            1024
+          ],
+          "screenshot_stddev": [
+            44.89,
+            50.63,
+            50.68
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "ai",
+          "title": "AI 接入",
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "innerWidth": 768,
+          "mainWidth": 768,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/ai-tablet.png",
+          "screenshot_size": [
+            768,
+            1024
+          ],
+          "screenshot_stddev": [
+            31.3,
+            33.72,
+            33.21
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "system",
+          "title": "系统设置",
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "innerWidth": 768,
+          "mainWidth": 768,
+          "mainLeft": 0,
+          "sidebarDisplay": "none",
+          "mobileNavDisplay": "flex",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/system-tablet.png",
+          "screenshot_size": [
+            768,
+            1024
+          ],
+          "screenshot_stddev": [
+            34.61,
+            37.2,
+            36.5
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        }
+      ],
+      "nav_ok": true,
+      "console_errors": [],
+      "page_errors": [],
+      "api_5xx": [],
+      "passed": true
+    },
+    "desktop": {
+      "screen": "desktop",
+      "viewport": [
+        1440,
+        900
+      ],
+      "chrome": "/home/ztb/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome",
+      "pages": [
+        {
+          "slug": "overview",
+          "title": "总览",
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "innerWidth": 1440,
+          "mainWidth": 1196,
+          "mainLeft": 244,
+          "sidebarDisplay": "flex",
+          "mobileNavDisplay": "none",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/overview-desktop.png",
+          "screenshot_size": [
+            1440,
+            900
+          ],
+          "screenshot_stddev": [
+            87.6,
+            90.96,
+            89.8
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "accounts",
+          "title": "账号中心",
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "innerWidth": 1440,
+          "mainWidth": 1196,
+          "mainLeft": 244,
+          "sidebarDisplay": "flex",
+          "mobileNavDisplay": "none",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/accounts-desktop.png",
+          "screenshot_size": [
+            1440,
+            900
+          ],
+          "screenshot_stddev": [
+            83.57,
+            85.43,
+            83.39
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "crawl",
+          "title": "关键词采集",
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "innerWidth": 1440,
+          "mainWidth": 1196,
+          "mainLeft": 244,
+          "sidebarDisplay": "flex",
+          "mobileNavDisplay": "none",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/crawl-desktop.png",
+          "screenshot_size": [
+            1440,
+            900
+          ],
+          "screenshot_stddev": [
+            83.37,
+            85.28,
+            83.18
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "followed-creators",
+          "title": "关注列表",
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "innerWidth": 1440,
+          "mainWidth": 1196,
+          "mainLeft": 244,
+          "sidebarDisplay": "flex",
+          "mobileNavDisplay": "none",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/followed-creators-desktop.png",
+          "screenshot_size": [
+            1440,
+            900
+          ],
+          "screenshot_stddev": [
+            83.87,
+            85.82,
+            83.68
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "assets",
+          "title": "素材库",
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "innerWidth": 1440,
+          "mainWidth": 1196,
+          "mainLeft": 244,
+          "sidebarDisplay": "flex",
+          "mobileNavDisplay": "none",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/assets-desktop.png",
+          "screenshot_size": [
+            1440,
+            900
+          ],
+          "screenshot_stddev": [
+            85.12,
+            86.62,
+            84.52
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "pipeline",
+          "title": "处理队列",
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "innerWidth": 1440,
+          "mainWidth": 1196,
+          "mainLeft": 244,
+          "sidebarDisplay": "flex",
+          "mobileNavDisplay": "none",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/pipeline-desktop.png",
+          "screenshot_size": [
+            1440,
+            900
+          ],
+          "screenshot_stddev": [
+            83.82,
+            85.09,
+            83.05
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "models",
+          "title": "模型接入",
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "innerWidth": 1440,
+          "mainWidth": 1196,
+          "mainLeft": 244,
+          "sidebarDisplay": "flex",
+          "mobileNavDisplay": "none",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/models-desktop.png",
+          "screenshot_size": [
+            1440,
+            900
+          ],
+          "screenshot_stddev": [
+            86.61,
+            88.87,
+            87.14
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "ai",
+          "title": "AI 接入",
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "innerWidth": 1440,
+          "mainWidth": 1196,
+          "mainLeft": 244,
+          "sidebarDisplay": "flex",
+          "mobileNavDisplay": "none",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/ai-desktop.png",
+          "screenshot_size": [
+            1440,
+            900
+          ],
+          "screenshot_stddev": [
+            83.27,
+            85.14,
+            83.19
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        },
+        {
+          "slug": "system",
+          "title": "系统设置",
+          "scrollWidth": 1440,
+          "clientWidth": 1440,
+          "innerWidth": 1440,
+          "mainWidth": 1196,
+          "mainLeft": 244,
+          "sidebarDisplay": "flex",
+          "mobileNavDisplay": "none",
+          "offenders": [],
+          "clippedButtons": [],
+          "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-responsive/system-desktop.png",
+          "screenshot_size": [
+            1440,
+            900
+          ],
+          "screenshot_stddev": [
+            83.25,
+            85.08,
+            82.93
+          ],
+          "screenshot_nonblank": true,
+          "no_horizontal_overflow": true,
+          "passed": true
+        }
+      ],
+      "nav_ok": true,
+      "console_errors": [],
+      "page_errors": [],
+      "api_5xx": [],
+      "passed": true
+    }
+  }
+}

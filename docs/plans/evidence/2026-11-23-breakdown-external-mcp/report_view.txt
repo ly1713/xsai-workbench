@@ -1,0 +1,9 @@
+status       : done
+produced_by  : external:accept-mcp-agent
+contract     : ext-v1
+model        : external:accept-mcp-agent
+score        : 86.0
+understanding_available: True
+verdict      : 反常识盲测钩子 + 配料表揭秘，把「贵=好」的默认认知拆掉，复看与转发动机都在。
+data_context : {"play": 12000, "like": 880, "comment": 96, "favorite": 210, "share": 64, "median_play": 650.0, "median_like": 30.0, "play_vs_median": 18.46153846153846, "like_vs_median": 29.333333333333332, "engagement_rate": 0.10416666666666667, "percentile": 0.875}
+hook_matches : [{"criterion": "hook", "evidence": "你有没有想过，最贵的那瓶不一定最好", "segment": "0-3s"}, {"criterion": "revelation", "evidence": "差别在配料表的第二行，不是品牌", "segment": "12-28s"}]

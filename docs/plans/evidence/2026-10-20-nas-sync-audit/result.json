@@ -1,0 +1,88 @@
+{
+  "checked_at": "2026-10-20T21:51:03Z",
+  "target": "NAS production",
+  "url": "http://192.0.2.10:9100/",
+  "version": "v1.0.9",
+  "db_revision": "0031",
+  "db_in_sync": true,
+  "accounts": {
+    "total": 2,
+    "abnormal": 0,
+    "active": 2,
+    "sync_enabled": 2
+  },
+  "subscriptions": {
+    "total": 207,
+    "creator": 206,
+    "creator_video_sync_enabled": 3,
+    "favorite": 1,
+    "scheduled_sources": 4
+  },
+  "sync_runs": {
+    "last_24h": 16,
+    "last_24h_success": 16,
+    "last_24h_failed": 0,
+    "last_24h_fetched": 205,
+    "last_24h_added": 0,
+    "last_24h_zero_fetch_success": 0,
+    "last_7d": 90,
+    "last_7d_success": 90,
+    "last_7d_fetched": 1214,
+    "last_7d_added": 38,
+    "observed_interval_hours": [6.0, 6.1],
+    "only_new": true
+  },
+  "queue": {
+    "total": 264,
+    "queued": 0,
+    "running": 0,
+    "failed": 124,
+    "done": 140,
+    "sync_done": 96,
+    "sync_failed": 0,
+    "active_alerts": 3
+  },
+  "processing_failures": {
+    "transcribe": {
+      "count": 3,
+      "error": "No module named 'faster_whisper'",
+      "root_cause": "Dockerfile installs .[postgres] but not the transcribe extra"
+    },
+    "understand_video": {
+      "count": 119,
+      "error": "未配置大模型 Base URL（在系统设置里填）",
+      "provider_records": 2,
+      "models": 0,
+      "assignments_configured": 0
+    }
+  },
+  "metric_data_quality": {
+    "sample": "latest douyin assets",
+    "like_comment_favorite_share_present": true,
+    "play_all_zero": true,
+    "content_total": 9317,
+    "categorized": 0,
+    "understood": 0
+  },
+  "storage": {
+    "used_bytes": 263433653471,
+    "available": true
+  },
+  "ui_evidence": {
+    "overview": "overview-1440.png",
+    "pipeline": "pipeline-1440.png",
+    "console_errors": 0,
+    "page_errors": 0,
+    "http_errors": 0
+  },
+  "verdict": {
+    "sync_link": "healthy",
+    "scheduler": "healthy",
+    "post_sync_processing": "degraded",
+    "metric_integrity": "degraded"
+  },
+  "screenshot_sha256": {
+    "overview-1440.png": "046f17bc99f9643bd83e91a80962aa417221e3663e11d56e1d807f4ab469179f",
+    "pipeline-1440.png": "aa0c6e2c71381af4282402192cffa47fd9c2c9fe1828995d52666a0867f100f1"
+  }
+}

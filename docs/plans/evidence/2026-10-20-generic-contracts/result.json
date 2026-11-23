@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-10-20T22:15:00Z",
+  "scope": "generic product contracts, isolated local database",
+  "not_nas_specific": true,
+  "runtime_capabilities": {
+    "required_failure_detected": "语音转录缺少 faster-whisper",
+    "fix_hint_visible": true,
+    "node_marked_optional": true
+  },
+  "model_setup": {
+    "stage_after_generic_provider": "no_models",
+    "page_title": "导入并检测模型",
+    "page_message": "已有 1 个启用供应商，但还没有导入模型。",
+    "primary_action": "添加模型"
+  },
+  "metric_contract": {
+    "unknown_is_null": true,
+    "explicit_zero_stays_zero": true,
+    "hot_ranking_excludes_unknown": true,
+    "migration": "0032"
+  },
+  "ui_evidence": {
+    "model_setup": "model-setup.png",
+    "diagnostics": "diagnostics.png",
+    "console_errors": 0,
+    "page_errors": 0,
+    "http_errors": 0
+  },
+  "screenshot_sha256": {
+    "model-setup.png": "ff6e6411a407685a7b3a3c7ac190e58e4547da0b891f204d13a2fec4052759b8",
+    "diagnostics.png": "381803bab2bece167d52b7eb8795ae6d81364929b0eb1c2d8cf0bc01fc973779"
+  }
+}

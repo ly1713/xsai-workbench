@@ -1,0 +1,9 @@
+$ python -m pytest tests/ -q --disable-warnings -rs | tail -8
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_agent_manifest.py:31: could not import 'mcp': No module named 'mcp'
+SKIPPED [1] tests/test_agent_mcp_surface.py:45: could not import 'mcp': No module named 'mcp'
+SKIPPED [1] tests/test_agent_mcp_surface.py:64: could not import 'mcp': No module named 'mcp'
+SKIPPED [1] tests/test_alembic_url_with_special_characters.py:37: set XSAI_TEST_PG_URL to run the PostgreSQL special-password migration
+SKIPPED [1] tests/test_dashboard_postgres_smoke.py:57: set XSAI_TEST_PG_URL to run the PostgreSQL dashboard smoke
+SKIPPED [1] tests/test_skills_surface.py:49: could not import 'mcp': No module named 'mcp'
+1453 passed, 6 skipped, 34 warnings in 338.03s (0:05:38)

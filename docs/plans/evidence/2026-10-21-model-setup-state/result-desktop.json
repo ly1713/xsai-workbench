@@ -1,0 +1,17 @@
+{
+  "screen": "desktop",
+  "viewport": [
+    1440,
+    900
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "api_5xx": [],
+  "passed": true,
+  "setup_text": "补齐工作模型分配\n还没有分配：封面判类、视频理解。补齐后才能运行这些工作。\n去分配",
+  "assignment_tab_selected": true,
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "no_horizontal_overflow": true,
+  "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-21-model-setup-state/model-setup-desktop.png"
+}

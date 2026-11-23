@@ -1,0 +1,23 @@
+{
+ "verdict": "PASS",
+ "consoleErrors": [],
+ "pageErrors": [],
+ "api5xx": [],
+ "problems": [],
+ "manifest_tool_count": 19,
+ "groups": [
+  "platform",
+  "breakdown"
+ ],
+ "rendered": {
+  "groups": [
+   "平台能力 14",
+   "爆款拆解（外部 Agent 执行） 5",
+   " 规则资源 3"
+  ],
+  "tools": 19,
+  "executor": [
+   "外部 Agent 素材会排队等 Agent 认领。认领后 30 分钟内没回传就算失联， 可被接管；连续 5 次无人回传 后由平台兜底补跑一次。"
+  ]
+ }
+}

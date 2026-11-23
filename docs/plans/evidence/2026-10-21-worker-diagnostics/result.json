@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-21",
+  "scope": "source install diagnostics: worker offline and online",
+  "base_url": "http://127.0.0.1:5311",
+  "api_url": "http://127.0.0.1:9311",
+  "browser": "Playwright Chromium, real form login",
+  "offline": {
+    "viewport": "1440x900",
+    "row": "任务执行器 | 异常 | worker 心跳已过期（最后 2020-01-01T00:00:00Z），运行中 0、排队 0",
+    "fix_visible": true,
+    "console_errors": [],
+    "http_4xx_5xx": [],
+    "screenshot": "docs/plans/evidence/2026-10-21-worker-diagnostics/worker-offline-1440.png"
+  },
+  "online": {
+    "viewport": "1440x900",
+    "row": "任务执行器 | OK | 运行中 0、排队 0；最后心跳 2026-10-21T00:29:14Z",
+    "console_errors": [],
+    "http_4xx_5xx": [],
+    "screenshot": "docs/plans/evidence/2026-10-21-worker-diagnostics/worker-online-1440.png"
+  },
+  "narrow": {
+    "viewport": "390x844",
+    "row": "任务执行器 | OK | 运行中 0、排队 0；最后心跳 2026-10-21T00:29:14Z",
+    "scroll_width": 390,
+    "inner_width": 390,
+    "console_errors": [],
+    "http_4xx_5xx": [],
+    "screenshot": "docs/plans/evidence/2026-10-21-worker-diagnostics/worker-online-390.png"
+  },
+  "passed": true
+}

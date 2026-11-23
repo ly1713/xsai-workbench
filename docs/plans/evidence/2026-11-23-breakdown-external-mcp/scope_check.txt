@@ -1,0 +1,6 @@
+GET    /api/agent/manifest                       → 200
+GET    /api/agent/breakdown/1/packet             → 200 (contract_version=ext-v1 keys=11
+)POST   /api/agent/breakdown/1/claim              → {"detail":"权限不足，需要 scope: breakdown, operate, admin"} [403]
+POST   /api/agent/breakdown/1/report             → {"detail":"权限不足，需要 scope: breakdown, operate, admin"} [403]
+GET    /api/system/breakdown-settings (API Key)  → {"detail":"未登录或会话已过期"} [401]
+GET    /api/assets (API Key, 管理面)             → 401

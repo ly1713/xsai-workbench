@@ -1,0 +1,2 @@
+status= done produced_by= internal model= deepseek-v4.1-flash-free prompt_version= v2 contract= ext-v1 score= 86.0 claim= None
+usage= {'completion_tokens': 2268, 'prompt_tokens': 1334, 'total_tokens': 3602, 'completion_tokens_details': {'reasoning_tokens': 504}, 'prompt_tokens_details': {'cached_tokens': 768, 'created_cache_tokens': 512}}

@@ -1,0 +1,9 @@
+status      : done
+produced_by : internal
+model       : deepseek-v4.1-flash-free
+prompt_ver  : v2
+score       : 88.0
+usage       : {"completion_tokens": 1635, "prompt_tokens": 1337, "total_tokens": 2972, "completion_tokens_details": {"reasoning_tokens": 290}, "prompt_tokens_details": {"cached_tokens": 0, "created_cache_tokens": 1
+verdict     : 用一句反常识提问开场，再用「盲测第三瓶赢了」制造结果悬念，最后把答案落在「配料表第二行」这个可立刻验证的具体动作上，让观众既想看完又想收藏。
+hook_matches: [{"criterion": "hook", "evidence": "你有没有想过，最贵的那瓶不一定最好", "segment": "0-3s"}, {"criterion": "opinion_bomb", "evidence": "最贵的那瓶不一定最好（直接否定价格等于品质的常识判断）", "segment": "0-3s"}, {"criterion": "revelation", "evidence": "差别在配料表的第二行，不是品牌", "segment": "12-28s"}, {"criterion": "story_peak", "evidence": "我拿三瓶不同价位的做了盲测，结果第三瓶赢了", "segment": "3-12s"}, {"criterion": "practical", "evidence": "把判断依据定位到配料表第二行，观众可立刻自查", "segment": "12-28s"}, {"criterion": "quotable", "evidence": "记住这一条，下次别再为包装付钱", "segment": "28-42s"}]
+pipeline    : {"run_id": 3, "asset_id": 2, "kind": "content_processing", "status": "done", "error": "", "created_at": "2026-11-23T19:17:59.257012", "finished_at": "2026-11-23T19:18:05.047292", "steps": [{"step": "transcribe", "status": "done", "depends_on": [], "blocked_by": [], "job_id": null, "attempts": 0, "error": "", "started_at": null, "finished_at": "2026-11-23T19:17:59.263491"}, {"step": "understand_vid

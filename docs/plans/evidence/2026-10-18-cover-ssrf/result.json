@@ -1,0 +1,7 @@
+{
+  "cover_status": 422,
+  "cover_detail": "封面地址不允许访问: 封面地址解析到内网、回环或元数据地址",
+  "console_errors": [],
+  "page_errors": [],
+  "api_5xx": []
+}

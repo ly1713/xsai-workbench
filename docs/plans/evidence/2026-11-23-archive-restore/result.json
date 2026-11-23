@@ -1,0 +1,82 @@
+{
+  "steps": [
+    {
+      "step": "登录进入工作台",
+      "ok": true,
+      "detail": "#/overview"
+    },
+    {
+      "step": "关注列表渲染卡片",
+      "ok": true,
+      "detail": "4 张"
+    },
+    {
+      "step": "默认排序是最新关注",
+      "ok": true,
+      "detail": "{\"selected\":\"最新关注\",\"foots\":[\"关注于 11/23 21:04\",\"关注于 11/23 21:04\",\"关注于 11/23 21:04\",\"关注于 11/23 21:04\"]}"
+    },
+    {
+      "step": "卡片上有「归档」按钮（原「移除」已改名）",
+      "ok": true
+    },
+    {
+      "step": "归档确认弹层真的浮起来了（不在地面流末尾）",
+      "ok": true,
+      "detail": "{\"present\":true,\"position\":\"fixed\",\"coversViewport\":true,\"inViewport\":true,\"boxRect\":[478,381,484,238],\"title\":\"归档「露营的阿远」\",\"viewport\":[1440,1000]}"
+    },
+    {
+      "step": "弹层内容在视口内可见",
+      "ok": true
+    },
+    {
+      "step": "归档后当前列表少一条",
+      "ok": true,
+      "detail": "4 -> 3"
+    },
+    {
+      "step": "归档箱打开且在视口内",
+      "ok": true,
+      "detail": "[338,399,764,202]"
+    },
+    {
+      "step": "归档箱显示头像/昵称/粉丝/复原按钮",
+      "ok": true,
+      "detail": "[{\"name\":\"露营的阿远\",\"stats\":\"粉丝 46.0万·归档于 11/23 21:27\",\"hasAvatar\":true,\"restore\":\"复原\"}]"
+    },
+    {
+      "step": "归档箱搜索能过滤",
+      "ok": true,
+      "detail": "{\"text\":\"没有匹配「zzz-no-such-thing」的归档\",\"items\":0}"
+    },
+    {
+      "step": "归档箱里能找到「复原」按钮",
+      "ok": true
+    },
+    {
+      "step": "复原后该项离开归档箱",
+      "ok": true,
+      "detail": "1 -> 0"
+    },
+    {
+      "step": "复原后回到当前关注列表",
+      "ok": true,
+      "detail": "3 -> 4"
+    },
+    {
+      "step": "搜索框能筛当前列表",
+      "ok": true,
+      "detail": "\"露营\" -> 1/4"
+    },
+    {
+      "step": "排序「粉丝最多」生效",
+      "ok": true,
+      "detail": "[8600000,3200000,460000,0]"
+    },
+    {
+      "step": "无页面报错",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}

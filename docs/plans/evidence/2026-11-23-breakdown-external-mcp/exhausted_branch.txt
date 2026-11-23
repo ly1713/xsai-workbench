@@ -1,0 +1,14 @@
+== 场景：external + internal_fallback=false + max_attempts=1，agent 认领后失联 ==
+$ PUT /api/system/breakdown-settings {"executor":"external","internal_fallback":false,"max_attempts":1}
+  200 executor=external internal_fallback=False max_attempts=1
+
+$ POST /api/agent/breakdown/2/claim?agent_name=exhaust-probe   （第二轮，lease 已过期）
+  409 {"detail":"素材 2 已被认领 1 次仍无人回传，不再外放"}
+  ← 配额用尽后 claim 直接拒绝，不再放给新 agent
+
+== janitor 回收（worker 日志）==
+2026-11-23 19:21:31,777 INFO platform.worker 拆解租约回收 released=0 exhausted=0 fallback=1
+2026-11-23 19:43:32,180 INFO platform.worker 拆解租约回收 released=0 exhausted=1 fallback=0
+
+== 最终行 ==
+2 | error | 外部认领 1 次仍无人回传（可重新触发或改回内部分析）

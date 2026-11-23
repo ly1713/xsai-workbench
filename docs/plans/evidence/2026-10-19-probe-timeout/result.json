@@ -1,0 +1,12 @@
+{
+  "stuck_row_visible": true,
+  "toast": "模型检测超时，已恢复 1 个卡住的检测状态；现在可以重新检测",
+  "has_timeout_toast": true,
+  "probe_button_enabled": true,
+  "row_status_text": "卡住的检测模型\nstuck-model\n\t验收供应商\t\t—\t检测失败\t详情检测停用删除",
+  "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-probe-timeout/model-probe-timeout-1440.png",
+  "screenshot_nonblank": true,
+  "console_errors": [],
+  "page_errors": [],
+  "passed": true
+}

@@ -1,0 +1,194 @@
+{
+  "passed": true,
+  "viewports": {
+    "narrow": {
+      "passed": true,
+      "nav_ok": true,
+      "pages": [
+        [
+          "overview",
+          390,
+          390,
+          true
+        ],
+        [
+          "accounts",
+          390,
+          390,
+          true
+        ],
+        [
+          "crawl",
+          390,
+          390,
+          true
+        ],
+        [
+          "followed-creators",
+          390,
+          390,
+          true
+        ],
+        [
+          "assets",
+          390,
+          390,
+          true
+        ],
+        [
+          "pipeline",
+          390,
+          390,
+          true
+        ],
+        [
+          "models",
+          390,
+          390,
+          true
+        ],
+        [
+          "ai",
+          390,
+          390,
+          true
+        ],
+        [
+          "system",
+          390,
+          390,
+          true
+        ]
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "api_5xx": []
+    },
+    "tablet": {
+      "passed": true,
+      "nav_ok": true,
+      "pages": [
+        [
+          "overview",
+          768,
+          768,
+          true
+        ],
+        [
+          "accounts",
+          768,
+          768,
+          true
+        ],
+        [
+          "crawl",
+          768,
+          768,
+          true
+        ],
+        [
+          "followed-creators",
+          768,
+          768,
+          true
+        ],
+        [
+          "assets",
+          768,
+          768,
+          true
+        ],
+        [
+          "pipeline",
+          768,
+          768,
+          true
+        ],
+        [
+          "models",
+          768,
+          768,
+          true
+        ],
+        [
+          "ai",
+          768,
+          768,
+          true
+        ],
+        [
+          "system",
+          768,
+          768,
+          true
+        ]
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "api_5xx": []
+    },
+    "desktop": {
+      "passed": true,
+      "nav_ok": true,
+      "pages": [
+        [
+          "overview",
+          1440,
+          1440,
+          true
+        ],
+        [
+          "accounts",
+          1440,
+          1440,
+          true
+        ],
+        [
+          "crawl",
+          1440,
+          1440,
+          true
+        ],
+        [
+          "followed-creators",
+          1440,
+          1440,
+          true
+        ],
+        [
+          "assets",
+          1440,
+          1440,
+          true
+        ],
+        [
+          "pipeline",
+          1440,
+          1440,
+          true
+        ],
+        [
+          "models",
+          1440,
+          1440,
+          true
+        ],
+        [
+          "ai",
+          1440,
+          1440,
+          true
+        ],
+        [
+          "system",
+          1440,
+          1440,
+          true
+        ]
+      ],
+      "console_errors": [],
+      "page_errors": [],
+      "api_5xx": []
+    }
+  }
+}

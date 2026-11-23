@@ -1,0 +1,8 @@
+# 采集时点：主验收流程结束、耗尽分支测试之前。
+# 之后 asset 2 被用于「关闭兜底 → 耗尽」测试，最终状态见 exhausted_branch.txt。
+$ docker exec platform-pg-dev psql -U platform -d accept_bd_mcp -At -c \
+  "select asset_id, status, produced_by, contract_version, routing from viral_breakdown order by asset_id;"
+
+1 | done | external:accept-mcp-agent | ext-v1 | routing={"external": {"agent": "accept-mcp-agent", "attempt": 3, "rejected_entries": ["hook_matches[2]: criterion 'made_up_id' \u4e0d\u5728\u5f53\u524d\u5224\u636e\u8868\u5185\uff08\u53ef\u7528: conflict, emotion_peak, hook, opinion_bomb, practical, quotable, revelation, story_peak\uff09", "hook_matches[3] (quotable): \u7f3a\u5c11 evidence"]}}
+2 | done | internal | ext-v1 | routing={"text_analysis": {"used_model_id": 1, "used_model_key": "deepseek-v4.1-flash-free", "used_role": "primary", "fallback_used": false, "primary_model_id": 1, "primary_model_key": "deepseek-v4.1-flash-free", "fallback_model_id": null, "fallback_model_key": "", "primary_error_class": "", "primary_error_summary": "", "fallback_error_class": "", "fallback_error_summary": "", "attempt_group_id": "mg_93734b5a31ea443b8a8a"}}
+3 | done | internal:fallback | ext-v1 | routing={"text_analysis": {"used_model_id": 1, "used_model_key": "deepseek-v4.1-flash-free", "used_role": "primary", "fallback_used": false, "primary_model_id": 1, "primary_model_key": "deepseek-v4.1-flash-free", "fallback_model_id": null, "fallback_model_key": "", "primary_error_class": "", "primary_error_summary": "", "fallback_error_class": "", "fallback_error_summary": "", "attempt_group_id": "mg_30ea48dea5cb48baaa5f"}, "external": {"fallback": true, "reason": "\u5916\u90e8 agent\u300cabandon-agent\u300d\u8ba4\u9886 1 \u6b21\u5747\u672a\u56de\u4f20"}}

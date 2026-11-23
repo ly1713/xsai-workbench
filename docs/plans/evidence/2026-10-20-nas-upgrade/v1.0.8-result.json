@@ -1,0 +1,53 @@
+{
+  "verified_at": "2026-10-20",
+  "target": "NAS 正式实例",
+  "url": "http://192.0.2.10:9100/",
+  "upgrade_driver": "网页前端按钮",
+  "release": {
+    "version": "v1.0.8",
+    "tag": "v1.0.8",
+    "published_at": "2026-10-20T20:01:04Z",
+    "url": "https://github.com/lianying1716/platform-api/releases/tag/v1.0.8"
+  },
+  "before": {
+    "app_version": "v1.0.7",
+    "db_revision": "0022"
+  },
+  "after": {
+    "app_version": "v1.0.8",
+    "db_revision": "0031",
+    "db_head": "0031",
+    "db_in_sync": true
+  },
+  "ui_evidence": {
+    "update_detected": "07-v1.0.8-detected.png",
+    "upgrade_target_visible": "08-upgrade-target-visible.png",
+    "confirmation_dialog": "09-upgrade-confirm-dialog.png",
+    "upgrade_started": "10-upgrade-started.png",
+    "upgraded_version": "11-upgraded-version.png",
+    "current_version_page": "25-current-nas-version-page.png"
+  },
+  "assertions": {
+    "confirmation_shows_target": "将升级到 v1.0.8",
+    "progress_shows_start": "v1.0.7 → v1.0.8",
+    "backup_step_rendered": true,
+    "post_upgrade_version_is_target": true,
+    "database_synced": true
+  },
+  "known_regression_found_after_upgrade": "UI-13: 390px 下侧栏仍占 244px；已由 v1.0.9 修复并复验",
+  "current_nas": {
+    "checked_at": "2026-10-20T21:00:00Z",
+    "app_version": "v1.0.9",
+    "db_revision": "0031",
+    "db_head": "0031",
+    "db_in_sync": true,
+    "note": "v1.0.8 升级成功后，NAS 又通过网页前端升级到 v1.0.9；当前状态以 /api/system/version 为准"
+  },
+  "screenshot_sha256": {
+    "09-upgrade-confirm-dialog.png": "87da51d3997d17c8277702ef3fb4b93adcbe718dec9513ba1020cd60652b2917",
+    "10-upgrade-started.png": "c155ee60dd8aeb2b7f9470a1e37421d5a71d741a29eddc4d1decda49105f6456",
+    "11-upgraded-version.png": "b543dc57fe8ec24556b1a8d77461d07e0b80fd5879d0d1a4c5f34598adff29a3",
+    "17-v109-detected.png": "7823a6dfca1c5b6d826abc397fbac4be572e90ad633b0593ef1353da106d583d",
+    "25-current-nas-version-page.png": "98ba40bdb4e30c47e1ad23f16c2ac0bd99325cbdbade3d3255693b573b358bfe"
+  }
+}

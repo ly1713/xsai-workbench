@@ -1,0 +1,75 @@
+{
+  "step_count": 3,
+  "step_texts": [
+    "语音转文字\n排队中",
+    "视频理解\n等待前置\n等待 语音转文字",
+    "爆款拆解\n等待前置\n等待 语音转文字、视频理解"
+  ],
+  "waiting_visible": true,
+  "blocked_reason_visible": true,
+  "transcribe_queued": true,
+  "breakdown_waiting_visible": true,
+  "breakdown_no_fake_running": true,
+  "scroll_width": 1440,
+  "viewport_width": 1440,
+  "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-workflow-dag/workflow-desktop.png",
+  "screenshot_size": [
+    1440,
+    900
+  ],
+  "screenshot_stddev": [
+    93.47,
+    94.09,
+    92.12
+  ],
+  "screenshot_distinct_colors": 3072,
+  "screenshot_nonblank": true,
+  "dom_content_excerpt": "分档加工\n当前档位：未加工\n理解 待处理\n语音转文字\n排队中\n视频理解\n等待前置\n等待 语音转文字\n爆款拆解\n等待前置\n等待 语音转文字、视频理解\n转录（普通）\n视频理解（高级）\n判类用封面\n改类型重跑（可选）\n按类型重跑",
+  "body_background": "oklch(0.955 0.012 88)",
+  "workflow_box": {
+    "x": 602,
+    "y": 157.796875,
+    "width": 818,
+    "height": 133
+  },
+  "drawer_debug": {
+    "cls": "el-drawer rtl open",
+    "inline": "width: min(860px, 92vw);",
+    "transform": "none",
+    "display": "flex",
+    "visibility": "visible",
+    "overlayDisplay": "none",
+    "overlayVisibility": "visible",
+    "overlayInline": "z-index: 2007; display: none;",
+    "overlayClass": "el-overlay el-modal-dialog",
+    "transitionComplete": true,
+    "ancestors": [
+      {
+        "tag": "DIV",
+        "cls": "el-overlay is-drawer el-modal-drawer",
+        "display": "block",
+        "transform": "none",
+        "inline": "z-index: 2009;"
+      },
+      {
+        "tag": "BODY",
+        "cls": "el-popup-parent--hidden",
+        "display": "block",
+        "transform": "none",
+        "inline": null
+      },
+      {
+        "tag": "HTML",
+        "cls": "",
+        "display": "block",
+        "transform": "none",
+        "inline": null
+      }
+    ]
+  },
+  "workflow_inside_viewport": true,
+  "console_errors": [],
+  "page_errors": [],
+  "api_5xx": [],
+  "passed": true
+}

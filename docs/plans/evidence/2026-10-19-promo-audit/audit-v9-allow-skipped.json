@@ -1,0 +1,142 @@
+{
+  "video": "promo-video/videos/stargather-promo/renders/stargather-promo-v9.mp4",
+  "spec": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "duration": 59.9,
+    "size_mb": 73.5,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "sample_rate": 48000,
+    "channels": 2,
+    "res_ok": true,
+    "dur_ok": true,
+    "pass": true
+  },
+  "motion": {
+    "frames": 599,
+    "active_frame_ratio": 0.938,
+    "mean_block_diff": 5.33,
+    "mean_frame_diff": 5.334,
+    "low_motion_segments_ge_1s": [
+      {
+        "t": 53.4,
+        "dur": 1.8
+      }
+    ],
+    "frozen_segments_ge_1s": [],
+    "frozen_frame_ratio": 0.0,
+    "blank_frames": 0,
+    "black_frames": 0,
+    "static_threshold": 0.15
+  },
+  "audio": {
+    "head_rms": 0.1476,
+    "overall_rms": 0.1543,
+    "head_over_overall": 0.956,
+    "peak": 0.7934,
+    "clipped_ratio": 0.0,
+    "per_sec_rms": [
+      0.1229,
+      0.1599,
+      0.1571,
+      0.1402,
+      0.1871,
+      0.1355,
+      0.1506,
+      0.1463,
+      0.1654,
+      0.1668,
+      0.1522,
+      0.1823,
+      0.1329,
+      0.1632,
+      0.1471,
+      0.1696,
+      0.1487,
+      0.1573,
+      0.1723,
+      0.1417,
+      0.1627,
+      0.1708,
+      0.1419,
+      0.145,
+      0.1526,
+      0.1624,
+      0.1515,
+      0.1484,
+      0.187,
+      0.1377,
+      0.1572,
+      0.1483,
+      0.1606,
+      0.1615,
+      0.1477,
+      0.1845,
+      0.1288,
+      0.1577,
+      0.1423,
+      0.1678,
+      0.1533,
+      0.1631,
+      0.1788,
+      0.157,
+      0.1648,
+      0.1932,
+      0.1555,
+      0.1496,
+      0.1698,
+      0.1732,
+      0.1736,
+      0.1496,
+      0.1925,
+      0.1395,
+      0.1398,
+      0.0886,
+      0.1057,
+      0.1087,
+      0.1172
+    ]
+  },
+  "beats": {
+    "n_downbeats": 17,
+    "checked": 17,
+    "mean_abs_offset_s": 0.0451,
+    "max_abs_offset_s": 0.0465,
+    "bgm": "promo-video/videos/stargather-promo/assets/bgm-v2.mp3",
+    "tempo_declared": 69.83742
+  },
+  "verdict": {
+    "active_ratio_ok": true,
+    "no_frozen_ge_1s": true,
+    "no_blank": true,
+    "no_black": true,
+    "head_energy_ok": true,
+    "no_clipping": true,
+    "spec_ok": true
+  },
+  "checks": {
+    "required": [
+      "motion",
+      "audio",
+      "spec",
+      "beats"
+    ],
+    "executed": [
+      "audio",
+      "beats",
+      "motion",
+      "spec"
+    ],
+    "skipped": [
+      "countup",
+      "playback",
+      "scale",
+      "typing"
+    ],
+    "missing_required": [],
+    "failed_or_skipped": []
+  },
+  "pass": true
+}

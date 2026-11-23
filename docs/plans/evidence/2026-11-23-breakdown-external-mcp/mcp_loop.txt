@@ -1,0 +1,12 @@
+Tool 'submit_breakdown_report' rejected arguments: ['report']
+[1] initialize → xsai-platform v
+[2] list_tools → 19 个
+[3] list_pending_breakdowns → count=1 assets=[1]
+[4] get_breakdown_packet(不认领) → contract=ext-v1 评论=3 判据=8 claim={'agent_name': '', 'claimed_at': '2026-11-23T19:30:18.012630', 'lease_until': '2026-11-23T20:00:18.012630', 'attempts': 2}
+[5] claim_breakdown → agent=accept-mcp-agent attempts=3 lease_until=2026-11-23T20:01:11.894595 token=660a5d76… 料包键=['asset_id', 'claim', 'comments', 'content', 'contract_version', 'existing_report', 'metrics', 'rules', 'signals', 'transcript', 'understanding']
+[6] submit（顶层非对象）→ is_error=True Error executing tool submit_breakdown_report: 1 validation error for submit_breakdown_reportArguments
+report
+  Input should be a valid dictionary [type=dict_type, input_value=['不是对象'], input_type=list]
+    For further information visit https://errors.pydantic.dev/2.13/v/dict_type
+[7] submit → status=done score=86.0 produced_by=external:accept-mcp-agent contract=ext-v1 dropped=["hook_matches[2]: criterion 'made_up_id' 不在当前判据表内（可用: conflict, emotion_peak, hook, opinion_bomb, practical, quotable, revelation, story_peak）", 'hook_matches[3] (quotable): 缺少 evidence']
+[8] 再查队列 → count=0

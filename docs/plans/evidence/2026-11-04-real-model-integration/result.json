@@ -1,0 +1,1848 @@
+{
+  "date": "2026-11-04",
+  "feature": "真实模型接入与端到端验证",
+  "providers": [
+    {
+      "id": 6,
+      "name": "本地 Qwen3.8-27B",
+      "preset_key": "local",
+      "protocol": "openai",
+      "base_url": "http://192.0.2.11:19000/v1",
+      "credential_source": "api_key",
+      "has_api_key": true,
+      "api_key_masked": "0418****4e8f",
+      "config_revision": 1,
+      "enabled": true,
+      "last_test_status": "",
+      "last_test_at": null,
+      "last_test_error": "",
+      "balance_amount": null,
+      "balance_error": "",
+      "balance_updated_at": null,
+      "latency_ms": null,
+      "latency_error": "",
+      "latency_updated_at": null
+    },
+    {
+      "id": 7,
+      "name": "NexAI 网关",
+      "preset_key": "nexai",
+      "protocol": "openai",
+      "base_url": "http://192.0.2.11:4180/v1",
+      "credential_source": "api_key",
+      "has_api_key": true,
+      "api_key_masked": "xsai****tTB3",
+      "config_revision": 1,
+      "enabled": true,
+      "last_test_status": "",
+      "last_test_at": null,
+      "last_test_error": "",
+      "balance_amount": null,
+      "balance_error": "",
+      "balance_updated_at": null,
+      "latency_ms": null,
+      "latency_error": "",
+      "latency_updated_at": null
+    },
+    {
+      "id": 8,
+      "name": "启元 API",
+      "preset_key": "custom",
+      "protocol": "openai",
+      "base_url": "https://api.qiyuanapi.cc/v1",
+      "credential_source": "api_key",
+      "has_api_key": true,
+      "api_key_masked": "sk-o****BiGk",
+      "config_revision": 1,
+      "enabled": true,
+      "last_test_status": "",
+      "last_test_at": null,
+      "last_test_error": "",
+      "balance_amount": null,
+      "balance_error": "",
+      "balance_updated_at": null,
+      "latency_ms": null,
+      "latency_error": "",
+      "latency_updated_at": null
+    }
+  ],
+  "assignments": [
+    {
+      "work_type": "text_analysis",
+      "primary_model_id": 7,
+      "primary_model": {
+        "id": 7,
+        "provider_id": 7,
+        "provider_name": "NexAI 网关",
+        "provider_protocol": "openai",
+        "protocol": "openai",
+        "protocol_source": "inherit",
+        "protocol_override": null,
+        "provider_base_url": "http://192.0.2.11:4180/v1",
+        "provider_enabled": true,
+        "model_key": "deepseek-v4.1-flash-free",
+        "display_name": "deepseek-v4.1-flash-free",
+        "import_source": "discovered",
+        "enabled": true,
+        "capabilities": {
+          "text": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "通过文本与 JSON 输出探测（沿用供应商协议）",
+            "transport": null
+          },
+          "json": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "JSON 输出可用（json_mode）",
+            "transport": null
+          },
+          "image": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "通过图片颜色探测",
+            "transport": null
+          },
+          "video": {
+            "value": false,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "Server error '502 Bad Gateway' for url 'http://192.0.2.11:4180/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/502",
+            "transport": "openai_video_url"
+          }
+        },
+        "probe_status": "partial",
+        "probe_error": "Server error '502 Bad Gateway' for url 'http://192.0.2.11:4180/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/502",
+        "probe_started_at": null,
+        "probed_at": "2026-11-04T20:12:05.756301",
+        "assigned_work_types": [
+          "text_analysis"
+        ]
+      },
+      "fallback_model_id": 8,
+      "fallback_model": {
+        "id": 8,
+        "provider_id": 6,
+        "provider_name": "本地 Qwen3.8-27B",
+        "provider_protocol": "openai",
+        "protocol": "openai",
+        "protocol_source": "inherit",
+        "protocol_override": null,
+        "provider_base_url": "http://192.0.2.11:19000/v1",
+        "provider_enabled": true,
+        "model_key": "qwen3.8-27b-uncensored",
+        "display_name": "qwen3.8-27b-uncensored",
+        "import_source": "discovered",
+        "enabled": true,
+        "capabilities": {
+          "text": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "通过文本与 JSON 输出探测（沿用供应商协议）",
+            "transport": null
+          },
+          "json": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "JSON 输出可用（json_mode）",
+            "transport": null
+          },
+          "image": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "通过图片颜色探测",
+            "transport": null
+          },
+          "video": {
+            "value": false,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "Client error '400 Bad Request' for url 'http://192.0.2.11:19000/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400",
+            "transport": "openai_video_url"
+          }
+        },
+        "probe_status": "partial",
+        "probe_error": "Client error '400 Bad Request' for url 'http://192.0.2.11:19000/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400",
+        "probe_started_at": null,
+        "probed_at": "2026-11-04T20:12:35.683723",
+        "assigned_work_types": [
+          "text_analysis",
+          "prefilter"
+        ]
+      },
+      "auto_configured": false,
+      "legacy_pending_validation": false,
+      "configured": true,
+      "primary_configured": true,
+      "required_capabilities": [
+        "text",
+        "json"
+      ]
+    },
+    {
+      "work_type": "cover_classify",
+      "primary_model_id": 9,
+      "primary_model": {
+        "id": 9,
+        "provider_id": 8,
+        "provider_name": "启元 API",
+        "provider_protocol": "openai",
+        "protocol": "openai",
+        "protocol_source": "inherit",
+        "protocol_override": null,
+        "provider_base_url": "https://api.qiyuanapi.cc/v1",
+        "provider_enabled": true,
+        "model_key": "qwen3.8-omni-flash",
+        "display_name": "qwen3.8-omni-flash",
+        "import_source": "discovered",
+        "enabled": true,
+        "capabilities": {
+          "text": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "通过文本与 JSON 输出探测（沿用供应商协议）",
+            "transport": null
+          },
+          "json": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "JSON 输出可用（json_mode）",
+            "transport": null
+          },
+          "image": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "通过图片颜色探测",
+            "transport": null
+          },
+          "video": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "通过视频序列探测（三色顺序 + 画面文字均正确）",
+            "transport": "openai_video_url"
+          }
+        },
+        "probe_status": "passed",
+        "probe_error": "",
+        "probe_started_at": null,
+        "probed_at": "2026-11-04T20:12:24.797464",
+        "assigned_work_types": [
+          "video_understanding",
+          "cover_classify"
+        ]
+      },
+      "fallback_model_id": null,
+      "fallback_model": null,
+      "auto_configured": false,
+      "legacy_pending_validation": false,
+      "configured": true,
+      "primary_configured": true,
+      "required_capabilities": [
+        "text",
+        "json"
+      ]
+    },
+    {
+      "work_type": "video_understanding",
+      "primary_model_id": 9,
+      "primary_model": {
+        "id": 9,
+        "provider_id": 8,
+        "provider_name": "启元 API",
+        "provider_protocol": "openai",
+        "protocol": "openai",
+        "protocol_source": "inherit",
+        "protocol_override": null,
+        "provider_base_url": "https://api.qiyuanapi.cc/v1",
+        "provider_enabled": true,
+        "model_key": "qwen3.8-omni-flash",
+        "display_name": "qwen3.8-omni-flash",
+        "import_source": "discovered",
+        "enabled": true,
+        "capabilities": {
+          "text": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "通过文本与 JSON 输出探测（沿用供应商协议）",
+            "transport": null
+          },
+          "json": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "JSON 输出可用（json_mode）",
+            "transport": null
+          },
+          "image": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "通过图片颜色探测",
+            "transport": null
+          },
+          "video": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "通过视频序列探测（三色顺序 + 画面文字均正确）",
+            "transport": "openai_video_url"
+          }
+        },
+        "probe_status": "passed",
+        "probe_error": "",
+        "probe_started_at": null,
+        "probed_at": "2026-11-04T20:12:24.797464",
+        "assigned_work_types": [
+          "video_understanding",
+          "cover_classify"
+        ]
+      },
+      "fallback_model_id": null,
+      "fallback_model": null,
+      "auto_configured": false,
+      "legacy_pending_validation": false,
+      "configured": true,
+      "primary_configured": true,
+      "required_capabilities": [
+        "json",
+        "video"
+      ]
+    },
+    {
+      "work_type": "prefilter",
+      "primary_model_id": 8,
+      "primary_model": {
+        "id": 8,
+        "provider_id": 6,
+        "provider_name": "本地 Qwen3.8-27B",
+        "provider_protocol": "openai",
+        "protocol": "openai",
+        "protocol_source": "inherit",
+        "protocol_override": null,
+        "provider_base_url": "http://192.0.2.11:19000/v1",
+        "provider_enabled": true,
+        "model_key": "qwen3.8-27b-uncensored",
+        "display_name": "qwen3.8-27b-uncensored",
+        "import_source": "discovered",
+        "enabled": true,
+        "capabilities": {
+          "text": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "通过文本与 JSON 输出探测（沿用供应商协议）",
+            "transport": null
+          },
+          "json": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "JSON 输出可用（json_mode）",
+            "transport": null
+          },
+          "image": {
+            "value": true,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "通过图片颜色探测",
+            "transport": null
+          },
+          "video": {
+            "value": false,
+            "source": "probe",
+            "config_revision": 1,
+            "protocol": "openai",
+            "detail": "Client error '400 Bad Request' for url 'http://192.0.2.11:19000/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400",
+            "transport": "openai_video_url"
+          }
+        },
+        "probe_status": "partial",
+        "probe_error": "Client error '400 Bad Request' for url 'http://192.0.2.11:19000/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400",
+        "probe_started_at": null,
+        "probed_at": "2026-11-04T20:12:35.683723",
+        "assigned_work_types": [
+          "text_analysis",
+          "prefilter"
+        ]
+      },
+      "fallback_model_id": null,
+      "fallback_model": null,
+      "auto_configured": false,
+      "legacy_pending_validation": false,
+      "configured": true,
+      "primary_configured": true,
+      "required_capabilities": [
+        "text",
+        "json"
+      ]
+    }
+  ],
+  "models": [
+    {
+      "id": 7,
+      "model_key": "deepseek-v4.1-flash-free",
+      "capabilities": {
+        "text": {
+          "value": true,
+          "source": "probe",
+          "config_revision": 1,
+          "protocol": "openai",
+          "detail": "通过文本与 JSON 输出探测（沿用供应商协议）",
+          "transport": null
+        },
+        "json": {
+          "value": true,
+          "source": "probe",
+          "config_revision": 1,
+          "protocol": "openai",
+          "detail": "JSON 输出可用（json_mode）",
+          "transport": null
+        },
+        "image": {
+          "value": true,
+          "source": "probe",
+          "config_revision": 1,
+          "protocol": "openai",
+          "detail": "通过图片颜色探测",
+          "transport": null
+        },
+        "video": {
+          "value": false,
+          "source": "probe",
+          "config_revision": 1,
+          "protocol": "openai",
+          "detail": "Server error '502 Bad Gateway' for url 'http://192.0.2.11:4180/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/502",
+          "transport": "openai_video_url"
+        }
+      },
+      "probe_status": "partial"
+    },
+    {
+      "id": 8,
+      "model_key": "qwen3.8-27b-uncensored",
+      "capabilities": {
+        "text": {
+          "value": true,
+          "source": "probe",
+          "config_revision": 1,
+          "protocol": "openai",
+          "detail": "通过文本与 JSON 输出探测（沿用供应商协议）",
+          "transport": null
+        },
+        "json": {
+          "value": true,
+          "source": "probe",
+          "config_revision": 1,
+          "protocol": "openai",
+          "detail": "JSON 输出可用（json_mode）",
+          "transport": null
+        },
+        "image": {
+          "value": true,
+          "source": "probe",
+          "config_revision": 1,
+          "protocol": "openai",
+          "detail": "通过图片颜色探测",
+          "transport": null
+        },
+        "video": {
+          "value": false,
+          "source": "probe",
+          "config_revision": 1,
+          "protocol": "openai",
+          "detail": "Client error '400 Bad Request' for url 'http://192.0.2.11:19000/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400",
+          "transport": "openai_video_url"
+        }
+      },
+      "probe_status": "partial"
+    },
+    {
+      "id": 9,
+      "model_key": "qwen3.8-omni-flash",
+      "capabilities": {
+        "text": {
+          "value": true,
+          "source": "probe",
+          "config_revision": 1,
+          "protocol": "openai",
+          "detail": "通过文本与 JSON 输出探测（沿用供应商协议）",
+          "transport": null
+        },
+        "json": {
+          "value": true,
+          "source": "probe",
+          "config_revision": 1,
+          "protocol": "openai",
+          "detail": "JSON 输出可用（json_mode）",
+          "transport": null
+        },
+        "image": {
+          "value": true,
+          "source": "probe",
+          "config_revision": 1,
+          "protocol": "openai",
+          "detail": "通过图片颜色探测",
+          "transport": null
+        },
+        "video": {
+          "value": true,
+          "source": "probe",
+          "config_revision": 1,
+          "protocol": "openai",
+          "detail": "通过视频序列探测（三色顺序 + 画面文字均正确）",
+          "transport": "openai_video_url"
+        }
+      },
+      "probe_status": "passed"
+    }
+  ],
+  "caps": {
+    "54": {
+      "asset_id": 54,
+      "status": "done",
+      "understand_status": "done",
+      "process_tier": "advanced",
+      "category": "commerce",
+      "category_confidence": 0.72,
+      "category_reason": "视频主要推荐并引导领取一款AI口播动效工具，具有明显的工具种草属性。",
+      "low_confidence": false,
+      "understanding_confidence": 0.92,
+      "evidence_class": "words",
+      "signals": {
+        "duration": 38.0,
+        "loud_peaks": [
+          {
+            "start": 31.4,
+            "end": 34.1,
+            "score": 3.647
+          },
+          {
+            "start": 5.0,
+            "end": 9.0,
+            "score": 2.908
+          }
+        ],
+        "cut_dense": [],
+        "motion_peaks": [
+          {
+            "start": 26.97,
+            "end": 27.47,
+            "score": 0.304
+          },
+          {
+            "start": 21.48,
+            "end": 21.98,
+            "score": 0.296
+          },
+          {
+            "start": 4.0,
+            "end": 4.5,
+            "score": 0.2
+          }
+        ],
+        "cut_times": {
+          "n": 5
+        },
+        "loudness_curve": {
+          "n": 383,
+          "min": -120.7,
+          "max": -12.8
+        },
+        "motion_curve": {
+          "n": 77,
+          "min": 0.0,
+          "max": 0.304
+        },
+        "errors": []
+      },
+      "moments": [
+        {
+          "start": 0.0,
+          "end": 30.0,
+          "score": 0.878,
+          "drivers": {
+            "loud": 0.797,
+            "motion": 1.0
+          }
+        },
+        {
+          "start": 30.0,
+          "end": 38.0,
+          "score": 0.6,
+          "drivers": {
+            "loud": 1.0
+          }
+        }
+      ],
+      "chunk_count": 1,
+      "chunk_plan": [],
+      "dimensions": {
+        "visual": "深色科技风UI演示：3D翻转卡片开场，紫色声波动画、cat头logo、GitHub项目页、108套动效预览网格、标签条（动态字卡/证据截图/网页运镜/字幕/音效）、类剪映剪辑工作台，结尾品牌卡+关注按钮，整体紫黑配色、快节奏图文动效",
+        "speech": "口播依次讲：这是让每句口播精准匹配画面和动效的skill，叫Video Talkcraft；只需口播稿+成品配音即字级对齐；自动拆镜头并从108套动效挑选；动态字卡、证据截图、网页运镜、字幕、音效全跟人声节奏；专设反PPT镜头系统避免文字图片来回切；成片可在类剪映工作台继续改、透明动效可导入剪映；需要网站和Skill找我领取，关注我每天分享一个AI玩法",
+        "structure": "开头钩子(0-4s)抛出'每句口播精准匹配画面动效'并亮出产品名→展开(4-12s)字级对齐原理与亮点清单→深入(12-27s)108套动效、人声节奏联动、反PPT镜头系统三大卖点→转折补充(27-33s)成片可二次编辑/导入剪映→结尾CTA(33-38s)领取资源+关注引导",
+        "emotion": "情绪基调自信、干练、科技感强；全程快节奏高密度输出，0-30s为高能演示段，30-38s转入平稳但响度持续的号召段，无明显情绪低谷",
+        "highlights": "金句：'这是一个能让每一句口播都精准匹配画面和动效的skill'；'口播稿+配音→字级对齐'；'从108套动效里挑镜头'；'反PPT镜头系统'；'成片还能继续编辑'；可二创画面：3D翻转卡片开场、紫色声波对齐动画、动效网格墙",
+        "scene_count": 9,
+        "product": "Video Talkcraft（video-talkcraft）AI口播视频生成skill/工具；外观为深色Web界面+GitHub仓库页+cat logo；核心卖点：字级音画对齐、按内容自动拆镜头、108套动效配方卡、动态字卡/证据截图/网页运镜/字幕/音效随人声节奏变化、七层反PPT镜头系统、成片可导入剪映继续编辑",
+        "price_offer": null,
+        "cta": "'需要网站和Skill的可以找我领取'+屏幕按钮'关注AI浩学社'+'关注我，每天分享一个AI玩法'，引导私信领取资源并关注账号",
+        "trust": "展示GitHub开源项目页（含live preview、License、WeChat讨论组徽章）与亮点技术细节（FireRedASR2-CTC int8、faster-whisper、GPU对齐偏差20-40ms等）、108套动效库与真实动效画廊作为产品力背书；无销量、无限时稀缺话术"
+      },
+      "summary": "视频种草AI技能Video Talkcraft：提供口播稿与成品配音即可字级对齐音画、自动拆镜头、从108套动效中挑选，配反PPT镜头系统，成片可导入剪映继续编辑；结尾引导找博主领取资源并关注。",
+      "timeline": [
+        {
+          "t": 0,
+          "event": "黑场后3D翻转卡片特效引出产品界面，开场钩子"
+        },
+        {
+          "t": 1,
+          "event": "标题'每一句口播 精准匹配画面'+Video Talkcraft字样与紫色声波动画，展示动效库网页"
+        },
+        {
+          "t": 4,
+          "event": "'口播稿+配音→字级对齐'，切到GitHub项目页，右侧计数00-03，口播介绍只需提供稿件与配音"
+        },
+        {
+          "t": 8,
+          "event": "亮点清单页，计数04-07，讲解字级配音同步与108套动效配方卡"
+        },
+        {
+          "t": 12,
+          "event": "'从108套动效里挑镜头'，网格化动效预览墙滚动展示"
+        },
+        {
+          "t": 16,
+          "event": "'画面跟着人声节奏变化'，底部标签条逐个点亮：动态字卡、证据截图、网页运镜、字幕、音效"
+        },
+        {
+          "t": 21,
+          "event": "'反PPT镜头系统'，双栏展示亮点与仓库内容，强调不只切换图片"
+        },
+        {
+          "t": 27,
+          "event": "'成片还能继续编辑'，类剪映工作台演示，右侧列出轨道修改/透明动效/导入剪映"
+        },
+        {
+          "t": 33,
+          "event": "结尾品牌卡Video Talkcraft，口播引导找我领取网站和Skill，出现'关注AI浩学社'按钮"
+        }
+      ],
+      "model": "qwen3.8-omni-flash",
+      "prompt_version": "v1:commerce",
+      "usage": {
+        "completion_tokens": 2834,
+        "prompt_tokens": 23513,
+        "total_tokens": 26347,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1760,
+          "text_tokens": 1074
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": 268,
+          "cached_tokens": 0,
+          "text_tokens": 671,
+          "video_tokens": 22574
+        }
+      },
+      "routing": {},
+      "error": ""
+    },
+    "53": {
+      "asset_id": 53,
+      "status": "done",
+      "understand_status": "done",
+      "process_tier": "advanced",
+      "category": "tutorial",
+      "category_confidence": 0.88,
+      "category_reason": "视频围绕自媒体起号讲解并推荐多个AI技能工具，重点在选题、内容、剪辑、封面等实操方法，属于技能教学/教程类。",
+      "low_confidence": false,
+      "understanding_confidence": 0.92,
+      "evidence_class": "words",
+      "signals": {
+        "duration": 53.0,
+        "loud_peaks": [
+          {
+            "start": 301.0,
+            "end": 306.0,
+            "score": 3.626
+          },
+          {
+            "start": 108.0,
+            "end": 111.0,
+            "score": 2.789
+          },
+          {
+            "start": 226.0,
+            "end": 229.0,
+            "score": 2.59
+          },
+          {
+            "start": 416.0,
+            "end": 418.0,
+            "score": 2.489
+          },
+          {
+            "start": 430.0,
+            "end": 433.0,
+            "score": 2.419
+          },
+          {
+            "start": 409.0,
+            "end": 411.0,
+            "score": 2.406
+          },
+          {
+            "start": 323.0,
+            "end": 324.0,
+            "score": 2.37
+          },
+          {
+            "start": 258.0,
+            "end": 259.0,
+            "score": 2.33
+          },
+          {
+            "start": 341.0,
+            "end": 343.0,
+            "score": 2.297
+          },
+          {
+            "start": 267.0,
+            "end": 269.0,
+            "score": 2.22
+          },
+          {
+            "start": 238.0,
+            "end": 239.0,
+            "score": 2.141
+          },
+          {
+            "start": 66.0,
+            "end": 67.0,
+            "score": 2.133
+          }
+        ],
+        "cut_dense": [],
+        "motion_peaks": [
+          {
+            "start": 1018.0,
+            "end": 1019.0,
+            "score": 0.241
+          },
+          {
+            "start": 218.0,
+            "end": 219.0,
+            "score": 0.234
+          },
+          {
+            "start": 794.0,
+            "end": 795.0,
+            "score": 0.228
+          },
+          {
+            "start": 1218.0,
+            "end": 1219.0,
+            "score": 0.227
+          },
+          {
+            "start": 241.0,
+            "end": 242.0,
+            "score": 0.222
+          },
+          {
+            "start": 584.0,
+            "end": 585.0,
+            "score": 0.221
+          },
+          {
+            "start": 1506.0,
+            "end": 1507.0,
+            "score": 0.216
+          },
+          {
+            "start": 1036.0,
+            "end": 1037.0,
+            "score": 0.199
+          },
+          {
+            "start": 19.0,
+            "end": 20.0,
+            "score": 0.189
+          },
+          {
+            "start": 810.0,
+            "end": 811.0,
+            "score": 0.189
+          },
+          {
+            "start": 1241.0,
+            "end": 1242.0,
+            "score": 0.189
+          },
+          {
+            "start": 567.0,
+            "end": 568.0,
+            "score": 0.159
+          }
+        ],
+        "cut_times": {
+          "n": 8
+        },
+        "loudness_curve": {
+          "n": 532,
+          "min": -120.7,
+          "max": -5.7
+        },
+        "motion_curve": {
+          "n": 1598,
+          "min": 0.0,
+          "max": 0.242
+        },
+        "errors": []
+      },
+      "moments": [
+        {
+          "start": 0.0,
+          "end": 30.0,
+          "score": 0.4,
+          "drivers": {
+            "motion": 1.0
+          }
+        }
+      ],
+      "chunk_count": 1,
+      "chunk_plan": [],
+      "dimensions": {
+        "visual": "竖屏口播+录屏交替：长发女生穿白色针织开衫、手持毛绒麦克风，居家背景(墙面挂饰)；录屏为GitHub仓库页面(README、表格、示例卡片)，顶部始终显示仓库名横幅，底部大号中文字幕，关键卖点用黄色描边花字强调。",
+        "speech": "中文快语速口播，每个技能均以'这个skill可以…'句式展开：一条命令搜国内外30多个平台；懂运镜、一句话出完整成片；把书/两小时播客蒸馏成方法论并产出可复用skill；21个工具覆盖自媒体全流程；一段文字直出小红书九宫格与公众号封面PNG；扫16个平台近30天内容压成带出处简报，排序靠真人互动而非SEO。结尾'喜欢记得关注我'。",
+        "structure": "开头钩子(0-1s'自媒体skill'+首个痛点)→六个技能模块顺序展开(每模块=仓库横幅+录屏演示+口播讲解，约5-10s)→结尾CTA(50-52s关注引导)。无转折，纯清单式推进。",
+        "emotion": "情绪高昂、热情安利型；节奏快、剪辑密，口播与录屏高频切换维持注意力；整体能量曲线平稳偏高，结尾略收束。",
+        "highlights": "金句/花字：'再也不用开20多个标签页手动翻了！''相当于你读过的东西直接变成生产力！''是一个skill集！'；可二创点：6个GitHub仓库名清单本身即'收藏向'资源帖；重复句式'这个skill可以…'形成强记忆点。",
+        "scene_count": 13,
+        "thesis": "教会观众用6个开源GitHub AI技能(配合Claude Code/Agent类工具)一站式提升自媒体选题、制作、知识沉淀、封面与热点追踪的效率。",
+        "steps": [
+          "1. union-search-skill(runningZ1)：一条命令同时搜国内外30+平台(小红书、抖音、Reddit、YouTube等)，替代手动翻20+标签页",
+          "2. video-shotcraft(Vincentwei1021)：生成专业级片头与转场，区别于普通AI生视频——懂运镜，一句话自动匹配镜头与节奏，直出完整成片",
+          "3. cangjie-skill(kangarooking)：把一本书或两小时播客蒸馏成结构化方法论，并产出一个下次可直接调用的skill",
+          "4. huashu-skills(alchaincyf)：21个创作工具覆盖自媒体全流程——选题、调研、写稿、封面到发布",
+          "5. guizang-social-card-skill(op7418)：根据一段文字直出小红书九宫格与公众号封面，可用PNG格式，另支持live photo与vlog拼图",
+          "6. last30days-skill(mvanhorn)：针对任意话题扫16个平台近30天内容，压成条条带出处的简报；排序逻辑为真人互动而非SEO"
+        ],
+        "takeaway": "注意事项：各技能需配合AI Agent/Claude Code环境使用；union-search强调'一条命令'省标签页；video-shotcraft卖点是'懂运镜'；cangjie产出物是可复用skill而非笔记；guizang输出为可直接使用的PNG；last30days的简报每条带出处、排序非SEO。最终效果=一套从选题到发布的AI工具组合；结尾引导关注持续获取AI工具分享。"
+      },
+      "summary": "博主以快节奏口播+GitHub录屏，依次推荐6个自媒体AI技能(union-search、video-shotcraft、cangjie、huashu、guizang-social-card、last30days)，覆盖选题搜索、视频制作、知识蒸馏、全流程创作、封面生成与热点简报，结尾引导关注。",
+      "timeline": [
+        {
+          "t": 0,
+          "event": "口播开场，字幕'自媒体skill'，抛出钩子"
+        },
+        {
+          "t": 1,
+          "event": "展示runningZ1/union-search-skill仓库，讲一条命令搜30+平台"
+        },
+        {
+          "t": 5,
+          "event": "通用搜索引擎表格+花字'再也不用开20多个标签页手动翻了'"
+        },
+        {
+          "t": 8,
+          "event": "切回口播，引出Vincentwei1021/video-shotcraft：专业级片头转场"
+        },
+        {
+          "t": 11,
+          "event": "录屏示例卡片，强调'懂运镜'、一句话匹配镜头节奏"
+        },
+        {
+          "t": 16,
+          "event": "多卡片动画，'直接给你一条完整的成片'"
+        },
+        {
+          "t": 19,
+          "event": "引出kangarooking/cangjie-skill：书/播客蒸馏成方法论"
+        },
+        {
+          "t": 23,
+          "event": "README演示，花字'相当于你读过的东西直接变成生产力'，产出可调用skill"
+        },
+        {
+          "t": 27,
+          "event": "引出alchaincyf/huashu-skills：21个创作工具"
+        },
+        {
+          "t": 31,
+          "event": "技能表滚动，'从选题、调研、写稿、封面一路到发布'"
+        },
+        {
+          "t": 34,
+          "event": "引出op7418/guizang-social-card-skill：文字直出九宫格/公众号封面PNG"
+        },
+        {
+          "t": 37,
+          "event": "示例图墙，补充live photo与vlog拼图支持"
+        },
+        {
+          "t": 41,
+          "event": "引出mvanhorn/last30days-skill：扫16平台近30天内容成带出处简报"
+        },
+        {
+          "t": 48,
+          "event": "README高亮，强调排序逻辑是真人互动而非SEO"
+        },
+        {
+          "t": 50,
+          "event": "口播收尾，花字'关注我！'，引导关注持续分享AI工具"
+        }
+      ],
+      "model": "qwen3.8-omni-flash",
+      "prompt_version": "v1:tutorial",
+      "usage": {
+        "completion_tokens": 2998,
+        "prompt_tokens": 32532,
+        "total_tokens": 35530,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1705,
+          "text_tokens": 1293
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": 373,
+          "cached_tokens": 0,
+          "text_tokens": 675,
+          "video_tokens": 31484
+        }
+      },
+      "routing": {},
+      "error": ""
+    },
+    "79": {
+      "asset_id": 79,
+      "status": "done",
+      "understand_status": "done",
+      "process_tier": "advanced",
+      "category": "knowledge",
+      "category_confidence": 0.88,
+      "category_reason": "视频主要介绍并科普一个 GitHub 开源 AI 智能体项目 CUA 的功能、原理和使用价值。",
+      "low_confidence": false,
+      "understanding_confidence": 0.95,
+      "evidence_class": "words",
+      "signals": {
+        "duration": 48.0,
+        "loud_peaks": [
+          {
+            "start": 25.0,
+            "end": 31.0,
+            "score": 6.59
+          },
+          {
+            "start": 221.0,
+            "end": 230.0,
+            "score": 5.394
+          },
+          {
+            "start": 4.0,
+            "end": 16.0,
+            "score": 5.305
+          },
+          {
+            "start": 35.0,
+            "end": 40.0,
+            "score": 5.25
+          },
+          {
+            "start": 237.0,
+            "end": 243.0,
+            "score": 4.91
+          },
+          {
+            "start": 153.0,
+            "end": 161.0,
+            "score": 4.741
+          },
+          {
+            "start": 134.0,
+            "end": 138.0,
+            "score": 4.639
+          },
+          {
+            "start": 172.0,
+            "end": 176.0,
+            "score": 4.266
+          },
+          {
+            "start": 65.0,
+            "end": 67.0,
+            "score": 3.926
+          },
+          {
+            "start": 442.0,
+            "end": 445.0,
+            "score": 3.819
+          },
+          {
+            "start": 248.0,
+            "end": 252.0,
+            "score": 3.765
+          },
+          {
+            "start": 79.0,
+            "end": 81.0,
+            "score": 3.716
+          }
+        ],
+        "cut_dense": [
+          {
+            "start": 30.0,
+            "end": 45.0,
+            "score": 3.0
+          }
+        ],
+        "motion_peaks": [
+          {
+            "start": 1245.0,
+            "end": 1246.0,
+            "score": 0.007
+          }
+        ],
+        "cut_times": {
+          "n": 6
+        },
+        "loudness_curve": {
+          "n": 475,
+          "min": -120.7,
+          "max": -17.5
+        },
+        "motion_curve": {
+          "n": 1425,
+          "min": 0.0,
+          "max": 0.007
+        },
+        "errors": []
+      },
+      "moments": [
+        {
+          "start": 30.0,
+          "end": 48.0,
+          "score": 0.953,
+          "drivers": {
+            "loud": 0.588,
+            "cut": 1.0
+          }
+        },
+        {
+          "start": 0.0,
+          "end": 30.0,
+          "score": 0.6,
+          "drivers": {
+            "loud": 1.0
+          }
+        }
+      ],
+      "chunk_count": 1,
+      "chunk_plan": [],
+      "dimensions": {
+        "visual": "深色点阵网格背景+紫色霓虹发光的动态图文风格。主体元素包括：显示器样机（内含小熊Logo与Open App按钮）、'CUA'像素风标题、功能清单卡片（开软件/点按钮/填表格）、macOS/Windows/Linux徽章、四层分工编号卡片、终端命令行（curl -fsSL cua.ai/driver/install.sh | bash）、Claude Code/Codex/Cursor徽章、计算器演示（6×7=42）与浏览器窗口、绿色对勾特性卡、星星计数动画（0.0k→27.6k）、结尾戴眼镜狗头像与红色'+关注我'按钮。全程无真人出镜，纯Motion Graphics。",
+        "speech": "口播为信息密集型解说：开场'今天分享一个GitHub开源项目CUA，给AI智能体一台它能亲手操作的电脑'；强调'它不是聊天机器人，而是智能体基础设施'，可开软件、点按钮、填表格，三大系统通吃；揭秘'四层分工'（驱动接管鼠标键盘、云桌面隔离运行、小模型专管决策、跑分检验效果）；上手部分称一行命令装好驱动后Claude Code/Codex/Cursor即可操作软件与浏览器，还能一键拉起云桌面、用完即删；特性部分突出MIT协议完全开源、后台操作不抢鼠标、自带决策小模型与评测基准；数据部分称开源一年多拿下27000多颗星（画面精确为27.6k）；结尾三步跑通第一个任务，并引导'项目地址放评论区，关注我，每天学习一个开源项目'。字幕与口播基本同步。",
+        "structure": "开头钩子（0-6s）：抛出'给AI一台能亲手操作的电脑'的项目定位；展开一（6-13s）：'它是什么'——澄清非聊天机器人而是基础设施+三系统支持；展开二（13-22s）：'四层分工'架构拆解；转折/落地（22-29s）：'上手操作'——一行命令安装+实际演示；强化卖点（29-35s）：'开源特性'三连对勾；社会证明（35-41s）：'星标成绩'27.6k计数动画+三步快速开始；结尾CTA（41-48s）：评论区取址+关注引导。",
+        "emotion": "情绪基调为冷静中带兴奋的极客安利风，节奏快、信息密度高，几乎无停顿；每个板块以标题徽章切换制造推进感，能量在星标计数动画（35-38s）和结尾关注引导处达到高点，整体呈'平稳铺垫→逐步加速→数据高潮→收束号召'的曲线。",
+        "highlights": "金句：'给AI智能体一台它能亲手操作的电脑'、'它不是聊天机器人，而是智能体基础设施'、'三大系统通吃'、'用完即删'、'更狠的是MIT协议完全开源'、'卷积不内卷'。可二创画面：27.6k星星计数动画、四层分工卡片逐条点亮、终端一行命令安装、计算器6×7=42自动演示。",
+        "scene_count": 7,
+        "thesis": "讲清CUA是什么、为什么值得用：它是一个MIT开源的'智能体基础设施'项目，通过四层分工让AI智能体真正操作电脑（开软件、点按钮、填表格），安装极简且已获27.6k星验证。",
+        "steps": [
+          "定位澄清：CUA不是聊天机器人，而是让模型自己开软件、点按钮、填表格的智能体基础设施，支持macOS/Windows/Linux",
+          "架构论据——四层分工：①Cua Driver驱动接管鼠标键盘 ②Cua Fleets云桌面隔离运行 ③CUA-S1小模型专管决策 ④Cua Bench跑分检验效果",
+          "上手论据：一行命令 curl -fsSL cua.ai/driver/install.sh | bash 装好驱动，Claude Code/Codex/Cursor即可操作软件与浏览器，并可一键拉起云桌面、用完即删",
+          "特性论据：MIT协议完全开源（商业可用、自由修改）、后台操作不抢鼠标（不移动指针、不抢焦点）、自带决策小模型与评测基准",
+          "数据论据：开源一年多获得27.6k GitHub Stars；三步跑通第一个任务（装好驱动→连上智能体→跑通第一个任务）"
+        ],
+        "takeaway": "记住三点：①CUA=给AI智能体用的'可操作电脑'的基础设施，非聊天机器人；②四层架构+一行命令安装+MIT开源+不抢鼠标是核心卖点；③27.6k星是热度证明，三步即可上手，项目地址在评论区。"
+      },
+      "summary": "视频介绍GitHub开源项目CUA：一套让AI智能体能亲手操作电脑的'智能体基础设施'。依次讲解其定位（非聊天机器人）、四层架构、一行命令安装、MIT开源特性与27.6k星成绩，最后引导评论区取址并关注。",
+      "timeline": [
+        {
+          "t": 0,
+          "event": "开场：'开源项目/Open Source'徽章，显示器样机展示小熊Logo与Open App按钮，CUA标题弹出，字幕'给AI智能体一台它能用的电脑/它能亲手操作的电脑'"
+        },
+        {
+          "t": 6,
+          "event": "'它是什么'板块：先否定'它不只是聊天机器人'，再肯定'而是智能体基础设施'；列出开软件/点按钮/填表格三项能力，macOS、Windows、Linux徽章依次出现，'三大系统通吃'"
+        },
+        {
+          "t": 13,
+          "event": "'四层分工'板块：四张编号卡片逐条点亮——1驱动接管鼠标键盘(Cua Driver)、2云桌面隔离运行(Cua Fleets)、3小模型专管决策(CUA-S1 Model)、4跑分检验效果(Cua Bench)"
+        },
+        {
+          "t": 22,
+          "event": "'上手操作'板块：终端打出 curl -fsSL cua.ai/driver/install.sh | bash；Claude Code/Codex/Cursor徽章出现；演示计算器6×7=42与浏览器窗口；说明可一键拉起云桌面、'用完即删'"
+        },
+        {
+          "t": 29,
+          "event": "'开源特性'板块：三条绿色对勾卡片——MIT协议完全开源（商业可用·自由修改）、后台操作不抢鼠标（不移动指针·不抢焦点）、自带小模型与评测基准（CUA-S1决策·Cua Bench跑分）"
+        },
+        {
+          "t": 35,
+          "event": "'星标成绩'板块：星星图标旁计数器从0.0k滚动到27.6k，标注'开源一年多'；随后给出三步清单：1装好驱动、2连上智能体、3跑通第一个任务"
+        },
+        {
+          "t": 41,
+          "event": "结尾CTA：黄色横幅'项目地址见评论区'，戴眼镜狗头像+'卷积不内卷'，红色'+关注我'按钮，字幕'每天学习一个开源项目'"
+        }
+      ],
+      "model": "qwen3.8-omni-flash",
+      "prompt_version": "v1:knowledge",
+      "usage": {
+        "completion_tokens": 3151,
+        "prompt_tokens": 29515,
+        "total_tokens": 32666,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1569,
+          "text_tokens": 1582
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": 331,
+          "cached_tokens": 0,
+          "text_tokens": 670,
+          "video_tokens": 28514
+        }
+      },
+      "routing": {},
+      "error": ""
+    },
+    "55": {
+      "asset_id": 55,
+      "status": "done",
+      "understand_status": "done",
+      "process_tier": "advanced",
+      "category": "opinion",
+      "category_confidence": 0.82,
+      "category_reason": "内容围绕Meta、muse、Manus等AI热点事件展开，并带有明显主观评价和趋势解读。",
+      "low_confidence": false,
+      "understanding_confidence": 0.8,
+      "evidence_class": "words",
+      "signals": {
+        "duration": 1094.66,
+        "loud_peaks": [
+          {
+            "start": 441.6,
+            "end": 453.4,
+            "score": 8.699
+          },
+          {
+            "start": 178.7,
+            "end": 181.1,
+            "score": 8.648
+          },
+          {
+            "start": 346.6,
+            "end": 370.8,
+            "score": 8.492
+          },
+          {
+            "start": 309.3,
+            "end": 343.8,
+            "score": 8.466
+          },
+          {
+            "start": 968.9,
+            "end": 1014.7,
+            "score": 8.243
+          },
+          {
+            "start": 1017.3,
+            "end": 1023.2,
+            "score": 8.213
+          },
+          {
+            "start": 904.0,
+            "end": 923.9,
+            "score": 8.105
+          },
+          {
+            "start": 830.1,
+            "end": 840.4,
+            "score": 8.0
+          },
+          {
+            "start": 488.8,
+            "end": 509.4,
+            "score": 7.905
+          },
+          {
+            "start": 456.0,
+            "end": 486.0,
+            "score": 7.626
+          },
+          {
+            "start": 76.0,
+            "end": 90.9,
+            "score": 7.609
+          },
+          {
+            "start": 799.0,
+            "end": 804.4,
+            "score": 7.575
+          }
+        ],
+        "cut_dense": [
+          {
+            "start": 785.0,
+            "end": 805.0,
+            "score": 2.0
+          },
+          {
+            "start": 375.0,
+            "end": 390.0,
+            "score": 1.0
+          },
+          {
+            "start": 605.0,
+            "end": 620.0,
+            "score": 1.0
+          },
+          {
+            "start": 760.0,
+            "end": 775.0,
+            "score": 1.0
+          },
+          {
+            "start": 825.0,
+            "end": 840.0,
+            "score": 1.0
+          },
+          {
+            "start": 890.0,
+            "end": 905.0,
+            "score": 1.0
+          },
+          {
+            "start": 940.0,
+            "end": 955.0,
+            "score": 1.0
+          },
+          {
+            "start": 990.0,
+            "end": 1005.0,
+            "score": 1.0
+          },
+          {
+            "start": 1075.0,
+            "end": 1090.0,
+            "score": 1.0
+          }
+        ],
+        "motion_peaks": [
+          {
+            "start": 989.01,
+            "end": 989.5,
+            "score": 0.103
+          },
+          {
+            "start": 1071.67,
+            "end": 1072.17,
+            "score": 0.059
+          }
+        ],
+        "cut_times": {
+          "n": 10
+        },
+        "loudness_curve": {
+          "n": 10946,
+          "min": -120.7,
+          "max": -1.9
+        },
+        "motion_curve": {
+          "n": 2190,
+          "min": 0.0,
+          "max": 0.104
+        },
+        "errors": []
+      },
+      "moments": [
+        {
+          "start": 780.0,
+          "end": 810.0,
+          "score": 1.082,
+          "drivers": {
+            "loud": 0.803,
+            "cut": 1.0
+          }
+        },
+        {
+          "start": 990.0,
+          "end": 1020.0,
+          "score": 0.822,
+          "drivers": {
+            "loud": 0.87,
+            "cut": 0.5
+          }
+        },
+        {
+          "start": 810.0,
+          "end": 840.0,
+          "score": 0.789,
+          "drivers": {
+            "loud": 0.815,
+            "cut": 0.5
+          }
+        },
+        {
+          "start": 960.0,
+          "end": 990.0,
+          "score": 0.642,
+          "drivers": {
+            "motion": 1.0
+          }
+        },
+        {
+          "start": 900.0,
+          "end": 930.0,
+          "score": 0.616,
+          "drivers": {
+            "loud": 0.859
+          }
+        },
+        {
+          "start": 480.0,
+          "end": 510.0,
+          "score": 0.6,
+          "drivers": {
+            "loud": 1.0
+          }
+        },
+        {
+          "start": 450.0,
+          "end": 480.0,
+          "score": 0.548,
+          "drivers": {
+            "loud": 0.913
+          }
+        },
+        {
+          "start": 360.0,
+          "end": 390.0,
+          "score": 0.541,
+          "drivers": {
+            "cut": 0.5
+          }
+        }
+      ],
+      "chunk_count": 4,
+      "chunk_plan": [
+        {
+          "index": 0,
+          "start": 0.0,
+          "end": 300.0
+        },
+        {
+          "index": 1,
+          "start": 285.0,
+          "end": 585.0
+        },
+        {
+          "index": 2,
+          "start": 570.0,
+          "end": 870.0
+        },
+        {
+          "index": 3,
+          "start": 855.0,
+          "end": 1094.658
+        }
+      ],
+      "dimensions": {
+        "visual": "竖屏单机位固定口播贯穿全片，无场景切换：戴黑色棒球帽、穿黑色上衣的男子坐于室内，左侧暖光落地灯与紫色花束，背景昏暗有海报/挂画与屏幕；底部全程白色中文字幕，头顶间歇出现粉紫色'加我粉丝团'动画贴纸；频繁手势（指镜头、摸帽檐/脖子、捏合、摊掌）辅助表达，仅同机位下轻微跳切。",
+        "speech": "核心论点：①Muse是本周外网最火AI事件，推动Facebook股价涨8%，市场极度乐观；②但Meta'人傻钱多'——元宇宙烧钱无果、改名应景、2-3亿美金天价挖人、20多亿收购华裔小伙公司扶其执掌Muse并排挤杨立坤、涉及Manus收购，Llama开源被DeepSeek迎头痛击，堪称'美国版百度'；③Muse本质是'豆包手机'式数字分身/个人Agent，须从预训练开始设计，靠Facebook多年社交数据做护城河，权限更深，已引发亚马逊等商讨访问限制；④以'不如你妈懂你'、AlphaZero胜AlphaGo论证AI绕开人类经验才能飞得更高，此转向'脊背发凉'；⑤借卡尼曼《思考，快与慢》区分快/慢思考，批现有大模型是'高射炮打蚊子'的慢思考，新模型砍掉深度推理只做概率判断，成'被阉割版AI'却全球爆火；⑥Mostik AI（15人、12博士、菲尔兹奖首席科学家）与Multi-Agent并行协作是今年最大趋势，但模型间须转人类语言沟通、上下文压缩有损耗（类比生图'两次反解'）；⑦自述Hermes混用GPT/Opus/豆包/MiMo/GLM/DeepSeek及白天用谷歌、晚上用DeepSeek的峰谷算力省钱法；⑧OpenAI用Astra、2万Agent并行80小时破解纳维-斯托克斯方程，指向'去人化'——用户只需结果；⑨结尾以AI如成长过快的孩子/青少年、'是否还常回家看看不好说'收束。",
+        "structure": "0:00-0:27 钩子：Muse成最热AI事件+FB股价涨8%；0:27-3:24 批判Meta蠢事并类比'美国版百度'；3:24-5:00 解读Muse='豆包手机'/数字分身，引出亚马逊等访问限制；4:45-9:45 拆解个人Agent预训练与Facebook数据护城河→'脊背发凉'的转向→养育类比与AlphaZero胜AlphaGo→引入JEV与快慢思考；9:30-14:30 快/慢思考定义→批LLM'高射炮打蚊子'→'被阉割AI'爆火→Mostik AI与多智能体→Hermes混模与峰谷算力省钱；14:15-18:15 多Agent语言损耗→OpenAI两万Agent破解NS方程→'去人化'结论→AI成长隐喻收尾。",
+        "emotion": "整体高能、语速快、口语化带粗口与调侃，批判性与说教感强；曲线：兴奋（股价暴涨）→嘲讽怒斥（Meta蠢事）→危机感（数据与'脊背发凉'）→哲思高点（AlphaZero/养育类比）→犀利批评（高射炮打蚊子）→热情背书（多智能体、混模配置）→务实建议（省钱调度）→坚定（去人化）→略沉重有余味（孩子隐喻）；能量峰值集中在Facebook数据段、AlphaZero论证段、密集报模型名段与NS方程段。",
+        "highlights": "金句：'Facebook的股价飙升8%'；'人傻钱多速来'；'行业无敌大笑话'；'Meta就是美国版的百度'；'它就是一个豆包手机'；'Muse类似于你的数字分身'；'模型迭代多少个版本，它都不如你妈懂你'；'虚拟机记忆和权限系统是巨头的全栈护城河'；'最令人破防的不是AlphaGo赢了柯洁，而是AlphaZero赢了AlphaGo'；'现在的绝大多数大语言模型其实就是高射炮打蚊子'；'它就是一个被阉割版的AI，但被阉割版的AI现在在全世界火爆了'；'并不是信息有损失，是语言之间、人类语言有损失'；'这些都是AI的下一步的更新方向，就是去人化'；'你只需要拿到结果就可以了'；'AI就像是一个蹒跚学步的孩子……他是否还要经常回家看一看，不好说'。名场面/二创点：头顶'加我粉丝团'贴纸指镜头吐槽扎克伯格；'排挤杨立坤扶华裔小伙上位'爆料段；'女朋友亲你一下=20%喜欢你/80%想要钱'概率例；白天用谷歌、晚上用DeepSeek的峰谷算力省钱思路；2万Agent并行80小时破解NS方程新闻卡点；'去人化'概念标签。",
+        "scene_count": 1
+      },
+      "summary": "单人口播评论AI热点：嘲讽Meta的Muse（股价涨8%却'人傻钱多'、美国版百度），拆解其个人Agent靠Facebook数据预训练的数字分身；借AlphaZero与快慢思考论证AI绕开人类经验，点评Mostik多智能体、Hermes混模与峰谷算力，指出多Agent语言损耗，以OpenAI两万Agent破解NS方程收束到'去人化'（各段无实质分歧）。",
+      "timeline": [
+        {
+          "t": 0.0,
+          "event": "开场钩子：本周外网最火AI热点事件是Muse"
+        },
+        {
+          "t": 8.0,
+          "event": "指出Facebook股价飙升8%，强调大市值公司此涨幅罕见，市场极乐观"
+        },
+        {
+          "t": 27.0,
+          "event": "转向批判：扎克伯格/Meta近年做了一堆愚蠢的事，点名元宇宙烧钱无水花、改名应景"
+        },
+        {
+          "t": 52.0,
+          "event": "列举高薪挖人：2-3亿美金挖开发者，比顶级体育明星薪资还高"
+        },
+        {
+          "t": 70.0,
+          "event": "爆料：花20多亿美金收购华裔小伙子公司使其执掌Muse，并排挤杨立坤扶其上位的说法"
+        },
+        {
+          "t": 100.0,
+          "event": "提及Manus 2.0上线及收购国内Manus，总结'人傻钱多速来'、花钱最多效果最差、行业无敌大笑话"
+        },
+        {
+          "t": 127.0,
+          "event": "回顾开源模型史：马斯克与扎克伯格扛旗、Llama被国内广泛基于开发"
+        },
+        {
+          "t": 148.0,
+          "event": "DeepSeek出现后Meta失势，最贵的人+显卡+政策却搞不出来，'巨尴尬'"
+        },
+        {
+          "t": 170.0,
+          "event": "类比论证：Meta=美国版百度（起最早、请陆奇、做得最傻），扎克伯格类比百度企业家；'没有永远的霸主'"
+        },
+        {
+          "t": 204.0,
+          "event": "解读Muse本质：'豆包手机'，口语化生活助理，可买卖、绕过审核、操作电脑、代付款"
+        },
+        {
+          "t": 227.0,
+          "event": "强调其利用Facebook真人实名社交网络做只有人能做的事，概念类似'数字分身'"
+        },
+        {
+          "t": 258.0,
+          "event": "对比其他AI工具：权限更多、生活介入更深、可替代更多行为，是完全的个人私人助理"
+        },
+        {
+          "t": 280.0,
+          "event": "行业反响：因该概念，亚马逊等公司正激烈商讨是否允许直接访问并考虑限制，段落收尾过渡"
+        },
+        {
+          "t": 285.0,
+          "event": "口播切入：多家公司开始出台政策限制AI直接访问，亚马逊也在激烈商讨是否做限制"
+        },
+        {
+          "t": 299.0,
+          "event": "转述Meta上周专门访谈：个人Agent必须从预训练开始设计，虚拟机记忆与权限系统是巨头全栈护城河，'他在做真实的贾维斯'"
+        },
+        {
+          "t": 313.0,
+          "event": "解释个人预训练：模型从训练/数据阶段就用你的日常真实数据训练，处理你的事极擅长、通用事未必"
+        },
+        {
+          "t": 330.0,
+          "event": "'不如你妈懂你'类比：问爱吃什么、该吃什么药、为何心情不好，模型迭代再多版本也不如从小'练'你的妈妈"
+        },
+        {
+          "t": 352.0,
+          "event": "设问数据从哪来→答案Facebook：多年朋友圈、留言、看的小姐姐、网上骂战、偷偷收藏的照片全被绑定，'它就太了解你了'，数据参与训练实现你的所思所想"
+        },
+        {
+          "t": 383.0,
+          "event": "过渡：结合Muse与JEV，指出当前模型转向'很有意思但又让人脊背发凉'"
+        },
+        {
+          "t": 402.0,
+          "event": "养育类比：AI像嗷嗷待哺/蹒跚学步的小孩，起初需你照顾教导陪成长；长大后家长要学会放手，否则旧经验反成拖累"
+        },
+        {
+          "t": 436.0,
+          "event": "列举过时父母建议（找对象、找工作、考研'听爸妈的准没错'）作为旧智慧对前沿智慧的制约"
+        },
+        {
+          "t": 455.0,
+          "event": "围棋论据：最破防的不是AlphaGo赢柯洁，而是AlphaZero赢AlphaGo；AlphaGo靠熟读人类棋谱迭代，AlphaZero从头自我对弈摸清游戏"
+        },
+        {
+          "t": 490.0,
+          "event": "结论：人类多年棋局没帮围棋走得更正确，反而是拖累桎梏；AI若绕过人类干扰与智慧局限，能发展更高、成长更快、走到更大平台"
+        },
+        {
+          "t": 512.0,
+          "event": "回扣养育类比并点名Muse、JEV、Mostik都是这种转向；随后转入讲解JEV"
+        },
+        {
+          "t": 529.0,
+          "event": "介绍JEV来源：丹尼尔·卡尼曼《思考，快与慢》，大脑有两种逻辑判断系统"
+        },
+        {
+          "t": 544.0,
+          "event": "快系统举例：看到火、蟑螂无需深度思考立即反应；调侃'佛祖的蟑螂'也不影响你立马躲"
+        },
+        {
+          "t": 570.0,
+          "event": "以“看到就躲/觉得帅”的日常反应切入，定义不需深度模块的快思考（看到A直接得B）。"
+        },
+        {
+          "t": 575.0,
+          "event": "'看到A直接得到B'：以'看到泡泡老师瞬间觉得帅'为例说明一瞬间得到结论的快判断（本段在此截断）"
+        },
+        {
+          "t": 590.0,
+          "event": "转向慢思考：处理复杂规划、人生方向，需调动大量能量、收集总结纠错。"
+        },
+        {
+          "t": 611.0,
+          "event": "指出当前大语言模型做的正是慢思考：逻辑判断、深入思考、查资料、反复验证、以时间换准确率。"
+        },
+        {
+          "t": 623.0,
+          "event": "提到很多模型出flash仍太慢，虽比人快但仍属慢思考系统。"
+        },
+        {
+          "t": 631.0,
+          "event": "引出新型模型思路：去掉慢思考部分，只做快思考，在固定数据库上做概率判断。"
+        },
+        {
+          "t": 640.0,
+          "event": "用“高射炮打蚊子”比喻当今LLM能力过剩、杀鸡用牛刀。"
+        },
+        {
+          "t": 663.0,
+          "event": "举例快速基础判断：女友亲近=20%喜欢/80%要钱，瞬间出A与B结论。"
+        },
+        {
+          "t": 683.0,
+          "event": "谈用途：AI易解复杂数学题，但打FPS等低延迟游戏时LLM太慢、不可行。"
+        },
+        {
+          "t": 715.0,
+          "event": "结论：去掉语言输出与深度思考、只做简单逻辑判断，是“被阉割版AI”却全球爆火。"
+        },
+        {
+          "t": 731.0,
+          "event": "点明爆火原因：许多任务可拆为快/慢思考；调侃豆包“答错但快”，有时只需快。"
+        },
+        {
+          "t": 750.0,
+          "event": "过渡到第二话题Mostik AI：上周15人团队、含12博士、首席科学家为菲尔兹奖得主，9月24日新闻。"
+        },
+        {
+          "t": 766.0,
+          "event": "解释Multi-Agent多模型多子集操作：智能体并行跑任务、互换信息、共享研究结果（举Grok bot）。"
+        },
+        {
+          "t": 796.0,
+          "event": "自述Hermes配置一堆模型：GPT、Opus、豆包(视频)、MiMo、智谱GLM、DeepSeek，本机未全配。"
+        },
+        {
+          "t": 811.0,
+          "event": "回溯做多智能体起因：DeepSeek不能读图，故MiMo看图+DeepSeek处理文字，且两者便宜。"
+        },
+        {
+          "t": 833.0,
+          "event": "讲省钱调度：白天用谷歌、晚上用DeepSeek，利用峰谷算力差降低成本，以“过日子”口吻收尾，句子被截断。"
+        },
+        {
+          "t": 855.0,
+          "event": "承接上段：谈利用美国白天的低谷算力写成本，称多模型配合是'过日子的人'抠出的小想法"
+        },
+        {
+          "t": 868.0,
+          "event": "建议不要只用DeepSeek/GPT，推荐用Harness、Hermes、Pi等工具做多模型切换或配套使用"
+        },
+        {
+          "t": 882.0,
+          "event": "抛出观点：多个Agent同时协作跑任务是今年最大趋势，Muse本质也在做此事"
+        },
+        {
+          "t": 893.0,
+          "event": "补充：OpenAI的Astra也在推出类似工具"
+        },
+        {
+          "t": 899.0,
+          "event": "转折：指出Multi-Agent最大问题——Agent并不知道要与其他Agent协作，每个Agent是单独服务人的模型"
+        },
+        {
+          "t": 920.0,
+          "event": "解释机制：模型先把自己理解的信息转成人类语言，上下文压缩后再交给另一个模型执行任务"
+        },
+        {
+          "t": 939.0,
+          "event": "类比论证：生图'两次反解'得到的两张图必然不同，因为人类语言之间有损耗，准确性损失大"
+        },
+        {
+          "t": 975.0,
+          "event": "引用新闻：OpenAI用Astra模型、2万个Agent并行跑80小时，暴力破解纳维-斯托克斯(NS)方程"
+        },
+        {
+          "t": 999.0,
+          "event": "总结未来方向：Muse绕过人的输出直读真人信息、Mostik AI做模型间直接通话、Jev模型直接输出AI能懂的概率结论"
+        },
+        {
+          "t": 1030.0,
+          "event": "得出结论：三者都指向'去人化'，用户只需拿结果，不需知道下单平台、价格或与店铺沟通细节"
+        },
+        {
+          "t": 1067.0,
+          "event": "结尾升华：AI如蹒跚学步的孩子成长过快，已到青少年期，人类(父母)难以跟上，'是否还经常回家看一看，不好说'"
+        }
+      ],
+      "model": "qwen3.8-omni-flash",
+      "prompt_version": "v1:opinion",
+      "usage": {
+        "completion_tokens": 33520,
+        "prompt_tokens": 680015,
+        "total_tokens": 713535
+      },
+      "routing": {},
+      "error": ""
+    }
+  },
+  "breakdown_54": {
+    "asset_id": 54,
+    "status": "done",
+    "score": 82.0,
+    "verdict": "用「每句口播精准匹配画面」直击口播创作者的PPT感痛点，再用108套动效+反PPT镜头系统给出可感知的具体解法，最后以「三连领取」把实用价值直接换成收藏与评论，收藏2199高于点赞2050，是典型的高价值工具种草爆款。",
+    "sections": {
+      "hook": {
+        "first_line": "这是一个能让每一句口播都精准匹配画面和动效的skill",
+        "first_frame": "黑场后3D翻转卡片特效引出产品界面，标题「每一句口播 精准匹配画面」+ Video Talkcraft字样与紫色声波动画",
+        "hook_type": "痛点直呼",
+        "why": "首句就把「每句口播→精准匹配画面动效」这个结果承诺说满，直接命中口播创作者「画面跟不上嘴」的痛点；同时抛出陌生名词skill，制造「这是什么」的好奇缺口，首帧3D翻转卡片+声波动画给出科技感视觉印证。"
+      },
+      "structure": [
+        {
+          "segment": "0-4s",
+          "role": "钩子",
+          "summary": "抛出「让每一句口播精准匹配画面和动效」的结果承诺，亮出产品名Video Talkcraft，配3D翻转卡片与紫色声波动画"
+        },
+        {
+          "segment": "4-12s",
+          "role": "展开",
+          "summary": "讲原理与门槛：只需口播稿+成品配音，即可字级对齐，再按内容自动拆分镜头；画面切GitHub项目页与亮点清单"
+        },
+        {
+          "segment": "12-21s",
+          "role": "高潮",
+          "summary": "三大卖点密集输出：108套动效网格墙、动态字卡/证据截图/网页运镜/字幕/音效全部跟着人声节奏变化"
+        },
+        {
+          "segment": "21-27s",
+          "role": "转折",
+          "summary": "提出「反PPT镜头系统」，明确区别于文字图片来回切换的普通口播视频，把差异点讲成观点"
+        },
+        {
+          "segment": "27-33s",
+          "role": "展开",
+          "summary": "补充可用性：成片可在类剪映工作台继续修改，透明动效可导入剪映，打消「生成完就改不了」的顾虑"
+        },
+        {
+          "segment": "33-38s",
+          "role": "CTA",
+          "summary": "品牌卡收尾，「需要网站和Skill的可以找我领取」+「关注我每天分享一个AI玩法」，引导三连与私信领取"
+        }
+      ],
+      "pacing": {
+        "pattern_interrupts": [
+          "0s 黑场→3D翻转卡片特效",
+          "1s 切动效库网页+紫色声波动画",
+          "4s 切GitHub项目页，右侧计数00-03",
+          "8s 切亮点清单页，计数04-07",
+          "12s 切108套动效网格预览墙滚动",
+          "16s 底部标签条逐个点亮（动态字卡/证据截图/网页运镜/字幕/音效）",
+          "21s 双栏布局讲反PPT镜头系统",
+          "27s 切类剪映工作台演示",
+          "33s 切品牌卡+关注按钮"
+        ],
+        "re_engagement_points": [
+          4,
+          12,
+          16,
+          21,
+          27,
+          33
+        ],
+        "emotion_curve": "全程高密度自信输出，0-30s为高能演示段（系统测得loud/motion强度0.878），12-21s动效墙与标签条点亮为视觉峰值，21s「反PPT」为认知峰值，30-38s转入平稳但响度持续的号召段，无明显低谷。"
+      },
+      "script": {
+        "reusable_phrases": [
+          "这是一个能让每一句口播都精准匹配画面和动效的skill",
+          "只要提供口播稿和成品配音，它就会……",
+          "从108套动效中挑选合戏的效果",
+          "全部跟着人声节奏变化",
+          "它还专门设计了一套反PPT镜头系统",
+          "需要网站和Skill的可以找我领取",
+          "关注我每天分享一个AI玩法"
+        ],
+        "money_lines": [
+          "让每一句口播都精准匹配画面和动效",
+          "反PPT镜头系统——避免视频只有文字和图片来回切换",
+          "108套动效跟着人声走",
+          "成片还能在类剪映工作台里继续修改，透明动效可导入剪映"
+        ]
+      },
+      "psych_triggers": [
+        "好奇（skill是什么）",
+        "痛点直呼（口播视频的PPT感）",
+        "实用价值（可立刻上手的工具）",
+        "损失厌恶（怕错过领取资源）",
+        "权威背书（GitHub开源页、技术细节）",
+        "从众（评论区集体三连领取）"
+      ],
+      "cta": {
+        "type": "私信/评论领取资源 + 关注账号（「需要网站和Skill的可以找我领取」+「关注我每天分享一个AI玩法」）",
+        "placement": "33-38s结尾品牌卡，屏幕出现「关注AI浩学社」按钮"
+      },
+      "blueprint": [
+        "开头3秒用一句话把结果承诺说满：『这是一个能让每一句口播都精准匹配画面和动效的skill』，同时首帧用3D翻转卡片+声波动画给出科技感视觉印证。",
+        "第4-12秒降门槛：只讲『提供口播稿+成品配音』两步输入，配GitHub/产品页截图做真实感背书，让观众觉得『我也能上手』。",
+        "第12-21秒堆可感知的具体数字与清单：108套动效网格墙滚动、标签条逐个点亮（动态字卡/证据截图/网页运镜/字幕/音效），把抽象能力变成看得见的画面。",
+        "第21-27秒抛差异观点：提出『反PPT镜头系统』，明确对立面是『文字图片来回切换』，制造认知反差与记忆点。",
+        "第27-33秒打消顾虑：展示类剪映工作台可二次修改、透明动效可导入剪映，解决『AI生成改不了』的抗拒。",
+        "第33-38秒收口CTA：品牌卡+『需要网站和Skill的可以找我领取』+关注引导，把实用价值直接兑换成三连与私信。"
+      ],
+      "replication_tips": [
+        "首句必须是结果承诺而非产品介绍，先给『你会得到什么』，再报名字。",
+        "全程保持3-5秒一次画面切换，用计数（00-03、04-07）、标签条点亮、网格墙滚动等视觉节拍器维持信息密度。",
+        "卖点尽量量化：『108套』『字级对齐』这类具体数字比『很多动效』更有说服力。",
+        "一定要造一个可命名的差异概念（如『反PPT镜头系统』），这是最容易被记住和转述的金句。",
+        "资源类视频把领取门槛说清楚（三连+私信），评论区会自发形成刷屏式领取，反过来推高互动。",
+        "针对评论区『开源类似很多』的质疑，可补一条横向对比或实测视频，把争议转成下一条选题。"
+      ],
+      "hook_matches": [
+        {
+          "criterion": "hook",
+          "evidence": "「这是一个能让每一句口播都精准匹配画面和动效的skill」+首帧3D翻转卡片与紫色声波动画",
+          "segment": "0-4s"
+        },
+        {
+          "criterion": "practical",
+          "evidence": "「只要提供口播稿和成品配音，它就会把声音对齐到每一个字」「从108套动效中挑选合戏的效果」「动态字卡、证据截图、网页运镜、字幕和音效全部跟着人声节奏变化」",
+          "segment": "4-27s"
+        },
+        {
+          "criterion": "opinion_bomb",
+          "evidence": "「它还专门设计了一套反PPT镜头系统，避免视频只有文字和图片来回切换」",
+          "segment": "21-27s"
+        },
+        {
+          "criterion": "quotable",
+          "evidence": "「让每一句口播都精准匹配画面和动效」「反PPT镜头系统」",
+          "segment": "0-4s / 21-27s"
+        },
+        {
+          "criterion": "revelation",
+          "evidence": "「成片还能在类剪映的工作台里继续修改，甚至把透明动效导入剪映使用」——打破『AI生成即终稿』的预期",
+          "segment": "27-33s"
+        }
+      ]
+    },
+    "comment_insights": {
+      "top_themes": [
+        "集中「已三连，求skill/求分享」的领取诉求，CTA转化路径极短且有效",
+        "对工具本身实用性认可（「确实有用」）",
+        "用三连作为交换资源的社交货币，形成评论区刷屏式从众"
+      ],
+      "controversies": [
+        "有评论指出「开源的类似也有很多」，存在「是否只是套壳/有无独特性」的潜在质疑"
+      ],
+      "questions": [
+        "这个skill具体怎么安装/怎么用？（可做一条上手教程）",
+        "是否免费、开源地址在哪？（可做一条资源说明）",
+        "支持哪些平台、能否真的导入剪映？（可做一条实测验证）",
+        "和已有的开源方案比强在哪？（可做一条横向对比）"
+      ]
+    },
+    "data_context": {
+      "play": 0,
+      "like": 2050,
+      "comment": 354,
+      "favorite": 2199,
+      "share": 458,
+      "median_play": 0.0,
+      "median_like": 2050.0,
+      "play_vs_median": 0.0,
+      "like_vs_median": 1.0,
+      "engagement_rate": 0.0,
+      "percentile": 0.5
+    },
+    "understanding_available": true,
+    "model": "deepseek-v4.1-flash-free",
+    "prompt_version": "v2",
+    "usage": {
+      "completion_tokens": 2397,
+      "prompt_tokens": 3045,
+      "total_tokens": 5442,
+      "completion_tokens_details": {
+        "reasoning_tokens": 305
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "created_cache_tokens": 3008
+      }
+    },
+    "created_at": "2026-10-11T18:44:39.205593",
+    "pipeline": {
+      "run_id": 7,
+      "asset_id": 54,
+      "kind": "content_processing",
+      "status": "done",
+      "error": "",
+      "created_at": "2026-11-04T20:33:57.064359",
+      "finished_at": "2026-11-04T20:34:05.610028",
+      "steps": [
+        {
+          "step": "transcribe",
+          "status": "done",
+          "depends_on": [],
+          "blocked_by": [],
+          "job_id": null,
+          "attempts": 0,
+          "error": "",
+          "started_at": null,
+          "finished_at": "2026-11-04T20:33:57.069752"
+        },
+        {
+          "step": "understand_video",
+          "status": "done",
+          "depends_on": [
+            "transcribe"
+          ],
+          "blocked_by": [],
+          "job_id": null,
+          "attempts": 0,
+          "error": "",
+          "started_at": null,
+          "finished_at": "2026-11-04T20:33:57.070935"
+        },
+        {
+          "step": "breakdown",
+          "status": "done",
+          "depends_on": [
+            "transcribe",
+            "understand_video"
+          ],
+          "blocked_by": [],
+          "job_id": 143,
+          "attempts": 1,
+          "error": "",
+          "started_at": "2026-11-04T20:33:57.716543",
+          "finished_at": "2026-11-04T20:34:05.606595"
+        }
+      ]
+    }
+  }
+}

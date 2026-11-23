@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "marker": "before-upgrade",
+  "version_before": {
+    "app_version": "0.1.0-dev+e6f1f5c",
+    "git_commit": "e6f1f5c",
+    "build_time": "",
+    "db_revision": "0031",
+    "db_head": "0031",
+    "db_in_sync": true
+  },
+  "version_after": {
+    "app_version": "0.1.0-dev+061ef74",
+    "git_commit": "061ef74",
+    "build_time": "",
+    "db_revision": "0031",
+    "db_head": "0031",
+    "db_in_sync": true
+  },
+  "static_index_before_sha256": "8945138c470c3592c67657829d397caa2d96d6286223209d8c230c51f489ce11",
+  "static_index_after_sha256": "f0546c5ecd9ad2224743bb9350dde5ee7be3f1c25df4818c945f8fcd519dee19",
+  "static_changed": true,
+  "served_page_has_app": true
+}

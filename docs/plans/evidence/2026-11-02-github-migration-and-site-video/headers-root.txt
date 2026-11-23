@@ -1,0 +1,11 @@
+HTTP/2 200 
+server: nginx/1.24.0 (Ubuntu)
+date: Mon, 02 Nov 2026 21:48:13 GMT
+content-type: text/html
+content-length: 73135
+last-modified: Mon, 02 Nov 2026 21:44:27 GMT
+vary: Accept-Encoding
+etag: "6ae9043b-11daf"
+cache-control: no-cache, must-revalidate
+accept-ranges: bytes
+

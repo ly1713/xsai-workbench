@@ -1,0 +1,16 @@
+{
+  "screen": "narrow",
+  "viewport": [
+    390,
+    844
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "api_5xx": [],
+  "passed": true,
+  "visible_error": "模型配置失效：拆解没有可用模型",
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "no_horizontal_overflow": true,
+  "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-21-breakdown-state/breakdown-error-narrow.png"
+}

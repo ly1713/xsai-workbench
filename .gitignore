@@ -1,0 +1,57 @@
+# ---- 第三方上游（各自是独立仓库，各有自己的 GitHub origin，只读参考）----
+/bili-sync/
+/dysync.net/
+/faster-whisper/
+/MediaCrawler/
+/wechat-article-exporter/
+/yt-dlp/
+
+# ---- 我们自己的独立仓库（单独托管：github.com/ly1713/platform-api）----
+/platform-api/
+
+# ---- 本地/运行期产物 ----
+.codex
+.playwright-cli/
+kanban.db
+*.db
+*.sqlite*
+**/__pycache__/
+*.pyc
+**/node_modules/
+*.log
+
+# ---- 密钥/凭证（绝不入库）----
+.env
+.env.*
+!.env.example
+*secret*
+*.key
+*.pem
+credentials*
+
+# ---- macOS 挂载卷産生的 AppleDouble 垃圾 ----
+._*
+
+# ---- 编辑器/OS ----
+.DS_Store
+.idea/
+.vscode/
+
+# ---- 本机指令文件（给 Claude Code / Agent 读的，不入公开仓库）----
+# 这两个文件指导本机如何改这个仓库，属于本地工作上下文；
+# 留在磁盘上供工具读取，但不提交，避免公开仓库里出现本机运维细节。
+/AGENTS.md
+/CLAUDE.md
+
+# ---- 生成物 / 一次性截图证据（体量大，不入库）----
+logo-gen/shots/
+# 与仓库无关的杂图（聊天/截图随手保存）
+微信图片_*.jpg
+
+# ---- 2026-11-23 清理：以下方向不属于本仓库交付内容 ----
+# 聊天/会话附件（星算客户端落的图，12MB）
+/.xingsuan/
+# 一次性 playwright 截图（验收证据另存 docs/plans/evidence/）
+/output/
+# 独立小工具（自带 pyproject 与 runs 产物，按需单独托管）
+/video-lab/

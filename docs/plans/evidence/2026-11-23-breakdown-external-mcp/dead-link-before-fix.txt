@@ -1,0 +1,17 @@
+== 修复前：等待态链接指向 /ai-access（路由表里只有 /ai）==
+
+等待态链接: 查看怎么接入 Agent → href= #/ai-access
+点击后地址: http://127.0.0.1:5199/#/ai-access
+页面标题区: (无)
+
+console 警告/错误:
+  ["warning: [Vue Router warn]: No match found for location with path \"/ai-access\"",
+   "warning: [Vue Router warn]: No match found for location with path \"/ai-access\""]
+
+结论：链接是死链，落点是空白页。只统计 console.error 的检查会判 PASS——这就是它躲过前几轮的原因。
+
+== 修复后（Assets.vue: <router-link to="/ai">）==
+
+等待态链接 href: #/ai
+点击后地址: http://127.0.0.1:5199/#/ai ｜MCP 接入 tab: 1
+console 警告/错误: []

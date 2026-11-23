@@ -1,0 +1,26 @@
+{
+  "canvas_count": 2,
+  "canvas_box": {
+    "x": 309,
+    "y": 578,
+    "width": 540,
+    "height": 320
+  },
+  "canvas_stddev": [
+    46.19,
+    103.19,
+    102.61
+  ],
+  "canvas_nonblank": true,
+  "design_canvas_count": 7,
+  "lazy_entry_loaded": true,
+  "requested_js": [],
+  "charts_loaded": true,
+  "element_loaded": true,
+  "entry_size_kb": 60.55,
+  "entry_under_budget": true,
+  "screenshot": "/www/wwwroot/xsai-workbench/docs/plans/evidence/2026-10-19-bundle/overview-chart-1440.png",
+  "console_errors": [],
+  "page_errors": [],
+  "passed": true
+}

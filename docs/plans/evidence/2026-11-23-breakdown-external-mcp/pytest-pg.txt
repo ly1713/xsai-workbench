@@ -1,0 +1,5 @@
+$ PLATFORM_PG_TEST_URL=postgresql+psycopg2://platform:***@127.0.0.1:5433/platform .venv/bin/python -m pytest tests/test_queue_pg.py -q
+4 passed, 60 warnings in 2.32s
+
+# 全量跑的 2 个 skip 就是这两个 PG 用例（默认 skipif：本地没有 psycopg2 / 连不上 PG）。
+# 显式指向开发 PG 容器后 4 passed，skip 归零。
