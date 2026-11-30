@@ -80,7 +80,7 @@
 - 现状：`SystemSetting`、环境变量、订阅字段和前端表单各自读值；有些字段有 UI 没消费者；有些全局默认永远被非空默认值覆盖。
 - 目标：建立类型化配置注册表与平台能力注册表；每个配置有默认值、作用域、消费者、校验和 UI 映射；订阅级用可空覆盖，而不是用 `False` 冒充“继承”。
 - 验收：删除一个配置或新增一个开关时，契约测试能指出没有消费者的字段；所有 UI 控件都能在后端找到实际读取点。
-- 子问题：`SEC-03`、`CFG-01`、`CFG-02`、`CFG-03`、`CFG-04`、`CFG-05`、`CFG-06`、`CFG-07`、`CFG-08`、`CFG-09`、`CFG-10`、`CFG-15`、`CFG-16`、`CFG-17`、`CFG-18`、`CFG-19`、`CFG-20`、`CFG-21`、`CFG-22`、`CFG-23`、`CFG-24`、`CFG-25`、`CFG-26`、`CFG-27`、`CFG-28`、`CFG-29`、`CFG-31`、`OBS-07`、`OBS-08`、`SYNC-01`、`CRAWL-01`、`CRAWL-02`。
+- 子问题：`SEC-03`、`CFG-01`、`CFG-02`、`CFG-03`、`CFG-04`、`CFG-05`、`CFG-06`、`CFG-07`、`CFG-08`、`CFG-09`、`CFG-10`、`CFG-15`、`CFG-16`、`CFG-17`、`CFG-18`、`CFG-19`、`CFG-20`、`CFG-21`、`CFG-22`、`CFG-23`、`CFG-24`、`CFG-25`、`CFG-26`、`CFG-27`、`CFG-28`、`CFG-29`、`CFG-31`、`CFG-32`、`OBS-07`、`OBS-08`、`SYNC-01`、`CRAWL-01`、`CRAWL-02`。
 - 结构性验证: 2026-10-18 · 秘密配置退出普通 KV：`/api/system/settings` 拒绝旧 `llm_*` 写入；旧配置只由启动时一次性认领进加密 `AiProvider`，运行期 `AiProvider`/`ModelAssignment` 是唯一来源；诊断改用 `crypto.key_is_configured()` 并报告真实来源。
 - 关闭记录: 2026-10-18 · Evidence: `tests/test_llm_settings.py` 写入拒绝用例通过；`tests/test_legacy_llm_migration.py` 验证密钥加密、无明文残留、重复启动不写库、缺密钥/缺模型名可操作错误、不可读旧密文可替换；隔离 Chromium 验收见 `docs/plans/evidence/2026-10-18-llm-single-route/result.json` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 995 passed, 1 skipped（缺 `mcp`）
 
@@ -201,7 +201,7 @@
 - 现状：升级健康检查只看 200；回滚不恢复数据库；审计器可跳过检查；合规文档与实际公开展示不一致。
 - 目标：发布前有版本/DB/镜像/健康/回滚证据；工具把“未执行”视为失败；文档状态与公开仓库、演示站、许可证口径一致。
 - 验收：升级到错误版本会失败并回滚；审计报告明确列出 skipped 且退出码非 0；合规文档与官网/GitHub 状态一致。
-- 子问题：`OPS-01`、`OPS-02`、`OPS-03`、`OPS-04`、`OPS-05`、`OPS-06`、`OPS-07`、`OPS-08`、`OPS-09`、`OPS-10`、`OPS-11`、`OPS-12`、`OPS-13`、`OPS-14`、`OPS-15`、`OPS-16`、`OPS-17`、`OPS-18`、`OPS-19`、`OPS-20`、`OPS-21`、`OPS-22`、`OPS-23`、`OBS-05`、`CFG-30`。
+- 子问题：`OPS-01`、`OPS-02`、`OPS-03`、`OPS-04`、`OPS-05`、`OPS-06`、`OPS-07`、`OPS-08`、`OPS-09`、`OPS-10`、`OPS-11`、`OPS-12`、`OPS-13`、`OPS-14`、`OPS-15`、`OPS-16`、`OPS-17`、`OPS-18`、`OPS-19`、`OPS-20`、`OPS-21`、`OPS-22`、`OPS-23`、`OPS-24`、`OBS-05`、`CFG-30`。
 - 结构性验证: 2026-10-19 · 升级健康探针已按目标版本与 `db_in_sync` 校验，回滚先恢复 DB 且不可逆迁移阻止自动回滚；宣传片审计器收敛为一份 canonical 实现并要求显式 required checks；官网部署脚本校验本地 demo 产物与线上 `/demo/`；MCP 依赖已进入验收环境；工作区状态有只读门禁。
 - 关闭记录: 2026-10-21 · Evidence: 升级健康探针、回滚数据库、updater 备份恢复、宣传片审计和 Skills 表面测试覆盖门禁；本轮补齐源码部署的安装/升级/回滚同一事实来源（Compose 解析值、配对 API/worker、先校验后停服、SQLite 原子恢复），并让源码升级在重启前原子重建前端正式包，`tests/test_deployment_contract.py` 17 passed。真实 Docker 卷恢复、真实 PostgreSQL 特殊字符密码、完整源码 tag 切换与 NAS 正式版升级仍分别在 OPS-12、CFG-21、OPS-13、OPS-14/OBS-05 中保持未关闭；结构机制已被测试约束，不把这些运行态证据算作已完成 · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 1133 passed, 0 skipped；`cd web && npm run build` 成功
 
@@ -968,6 +968,17 @@
 - 修复方向: 单一纯色图 + 3 选 1 颜色的判定量太弱（1/3 概率蒙对）。应改为「随机生成一张带随机形状和随机颜色的合成图，要求同时报形状与颜色」，并把颜色池扩大；同一次探测内做 2~3 轮取全部通过（而不是任意一轮通过）；探测结果落 `probe_version` 以支持失效重测。
 - 关闭记录: 未关闭（2026-11-04 发现）。本次已把它们在「工作分配」里只用于文本槽位（`text_analysis` 备用 / `prefilter`），未用于 `cover_classify`，所以当前部署不受影响。
 
+### [ ] CFG-32 · 星算接入只能粘贴密钥：账号下 44 个模型要人工勾选，三个槽位要手工分配
+
+- 严重级别: P2
+- 架构根因: ARC-03
+- 计划任务: T2.1
+- 证据: 2026-11-29 核对星算桌面端契约（`xsai5.xyz` 的 `/api/desktop/v1/auth/login`、`/me/group-models`、`/me/api-key/material`、`/model-catalog`）后确认：登录一次即可拿到该账号的密钥与全部可见模型（实测 44 个，其中声明视频输入 11 个）。而平台侧模型接入页只有「去官网取密钥 → 粘贴 → 点拉取模型 → 逐个勾选 → 导入 → 再去工作分配页挑三个槽位」这条路径，用户必须自己完成 5 步，且不知道哪些模型适合哪个槽位。`providers` 里密钥已配置但 `models=[]`、`assignments` 全空的状态（见 CFG-19）正是这条长链路的典型断点。
+- 影响: 接入一个新账号的模型需要理解 Base URL、密钥来源、模型清单与能力差异；任何一步中断都停在「供应商已配置但用不了」的中间态，而页面无法告诉用户下一步该做什么。这是平台「登录态与凭证统一管理要快捷」这一首要目标上最贵的一处摩擦。
+- 验收标准: 用一个星算账号的邮箱+密码即可完成接入，不需要离开平台去官网取密钥；账号下全部模型自动导入并自动开始能力检测；检测通过后三个核心槽位自动填好；用户手工选过的槽位不被后台改掉；密码与密钥不出现在任何响应、日志或落库明文中；账号触发图形验证码时能就地输入而不必切换入口。
+- 修复方向: 新增 `app/modules/xingsuan_account.py`（站点 API 客户端，区分 `xsai5.xyz` 账号域与 `api.xsai5.xyz` 中转域）与 `app/services/xingsuan_provision.py`（登录结果落成供应商+密钥+模型+待探测）；`POST /api/model-access/xingsuan/login` 同步完成导入并排队探测，`POST /api/model-access/xingsuan/assign` 供前端轮询进度；分配放在探测 worker 之后执行，保证「能力必须实测」这条既有闸门不被一键接入绕过。
+- 关闭记录: 未关闭（2026-11-30）。本机浏览器验收已通过，但还差真实星算账号与 fnOS NAS 回归，补齐后按维护规则勾选。· Evidence: `scripts/acceptance_xingsuan_login.py` 在本机真实 Chromium 上走完整个入口，结果见 `platform-api/docs/plans/evidence/2026-11-30-xingsuan-account-login/result.json`（`passed: true`，`console_errors`/`page_errors`/`api_5xx`/`password_in_requests` 全空）：星算供应商默认显示账号登录表单；错误密码就地回显「邮箱或密码不正确（再错 2 次需要输入验证码）」；第三次失败后验证码在同一个弹窗内就地出现并可补输；正确密码登录后弹窗关闭、提示「已接入 3 个模型」；模型表出现 3 行；探测由真实 worker 消费，自动填入 `text_analysis`/`cover_classify`/`video_understanding` 三个槽位（`auto_configured=1`，`prefilter` 保持为空）；中转站真的被打了 3 次（2 张图 1 段视频），每个模型的能力集合恰好等于它声明的能力。验收中发现并修复了两个真实缺陷：(1) `ModelAccess.vue` 里 `xsLoginMessage` 只有样式和状态、没有渲染节点，任何登录失败提示都不会显示；(2) `xingsuan_provision._upsert_provider` 无保护地解密旧密文，换过密钥或拷过库时登录直接 500。上游报错正文在出站前经 `crypto.redact_text(..., extra_secrets=(password,))` 擦除，密钥与密码均无明文落库。验证口径说明：假星算站点与假中转站只顶替**外部服务**，平台侧走的是真实 API、真实 worker、真实浏览器事件；假中转站用与探针同款字体的模板匹配真的读出图片底色与视频三色序列和画面文字，所以「探测通过」不是空转。· Regression: `python -m pytest -q` -> 1515 passed, 2 skipped；`npm run check --prefix web`（api:check + tsc）通过；`npm run build --prefix web` 成功；`python scripts/audit_frontend_api_calls.py` -> hand-written calls=0。缺口：真实星算账号（仓库里不应有凭据）与 fnOS NAS 上的回归，本轮都还没有做。
+
 ### [x] CFG-29 · 视听信号的时间轴按「每点 1 秒」算，38 秒视频的峰值落在 337 秒
 
 - 严重级别: P1
@@ -1419,6 +1430,24 @@
 - 验收标准: 需要数据库迁移的测试自带完整、与开发机状态无关的运行环境；把 `data/secret.key` 移走后同一批测试仍然全绿；不通过 skip 或删除测试来「修复」；迁移本身对密钥的要求不得放宽。
 - 修复方向: 测试显式注入一次性 `PLATFORM_CREDENTIAL_ENC_KEY`，并把 `PLATFORM_DATA_DIR` 指到 `tmp_path`，既脱离开发机密钥也不往仓库写东西。
 - 关闭记录: [evidence:OPS-23] 2026-11-23 · Evidence: `tests/test_sqlite_hardening.py` 新增 `_alembic_env()` 与 `_run_alembic_upgrade()` 两个 helper，所有需要迁移的用例统一走它们：显式注入一次性 base64 密钥 `PLATFORM_CREDENTIAL_ENC_KEY`、`PLATFORM_DATA_DIR` 指向 `tmp_path/data`、`PLATFORM_AUTO_CREATE_TABLES=false`。验证方式是**真的把 `data/secret.key` 移到 `/tmp/secret.key.bak` 再跑**，6 passed，随后恢复原文件——即在纯净环境下同样通过，测试强度没有被削弱（仍然真实执行 `alembic upgrade head` 并校验索引存在与两条建库路径一致）。确认这不是产品缺陷：`docker-compose.yml` 会传密钥，NAS `.env` 已配置，`tests/test_upgrade_rehearsal.py:59`、`tests/test_init_db_convergence.py:37` 早已注入密钥。修复提交 `3129635`，CI run `45273626528` test+build 均 success，tag v1.0.13 打在 `3129635` 上 · Regression: `data/secret.key` 移走状态下 `python -m pytest tests/test_sqlite_hardening.py -q` -> 6 passed；恢复后全量 `1453 passed, 6 skipped`；发布流水线 v1.0.13 转绿
+
+### [x] OPS-24 · MCP 三个 resource 全部读不出来，且错误原文到不了 agent
+
+- 严重级别: P2
+- 架构根因: ARC-08
+- 计划任务: T4.2
+- 证据: 2026-11-29 用真 MCP stdio 会话（`mcp` 2.x `stdio_client`）读三个 resource，全部失败：
+  `breakdown://contract` → `json.decoder.JSONDecodeError`（该端点返回 `content-type: text/plain`，而 `mcp_server/server.py::_get` 无条件调 `resp.json()`）；
+  `breakdown://rules/hook-criteria` → 端点返回 `{criteria,max_matches,text}`，resource 把 dict 当文本返回，类型不符；
+  `breakdown://packet/1` → 后端 `404 {"detail":"素材不存在"}` 的 detail 被 `raise_for_status()` 丢掉。
+  三者对客户端都只呈现一句 `Error reading resource` / `Error creating resource from template`，真实原因留在服务端日志。
+  同源问题也影响工具：只读 Key 调 `claim_breakdown` 时 agent 只看到 `Error executing tool claim_breakdown`，看不到「需要 scope: breakdown」。
+  上一轮验收（`docs/plans/evidence/2026-11-23-breakdown-external-mcp/`）未发现，因为那里的测试只断言「resource 注册了」，从不断言「读得出内容」。
+- 影响: 接入提示词让 agent 去读 `breakdown://contract` 拿输出契约——它读到的永远是一句无信息量的错误，只能凭猜测产出报告，然后被 `validate_report` 逐条丢弃。资源层等于不存在，而界面上仍显示「规则资源 3」。
+- 验收标准: 三个 resource 在真 stdio 会话里都能读出内容；后端非 2xx 时 agent 收到的是人话（含状态码与 detail）而非通用文案；有测试能在修复前复现失败。
+- 修复方向: 分离 `_get`/`_get_text`；后端错误统一翻译成 `BackendError`，在注册边界转成 `ToolError`/`ResourceError`（MCP SDK 只对这两类保留原文）；`@mcp.tool()` 换成自带转译的 `@tool()`，避免新增工具漏写。
+- 关闭记录: [evidence:OPS-24] 2026-11-29 · Evidence: 真 stdio 会话 `mcp_loop.txt` 显示 `breakdown://contract → ok=True 1134 字符`、`breakdown://rules/hook-criteria → ok=True 399 字符`；越权时 agent 收到 `权限不足（HTTP 403）：需要 scope: breakdown, operate, admin`；缺素材时收到 `目标不存在（HTTP 404）：素材不存在`。正向全流程 `flow.txt`：`pending → resource 料包 7567 字符 → claim → submit → status=done produced_by=external:accept-2026-agent`，非法判据被逐条丢弃并回报可用 id 列表。真 Chromium（截图 `ai-access.png`）显示「可用工具（19）」+ 3 个规则资源，console.error 0 / pageerror 0、1440 与 390 均无横向溢出。新增 5 条测试在修复前 5 failed、修复后全绿。完整报告 `docs/plans/evidence/2026-11-29-mcp-resource-fix/report.md` · Regression: `uv run pytest tests/test_agent_mcp_surface.py -q` -> 11 passed；`uv run pytest tests/ -q` -> 1492 passed, 2 skipped；`npm run typecheck` 通过、`npm run api:check` 提示 types 已是最新
+- 遗留未验: 后端 422 契约路径仍无法从 MCP 侧触发（工具声明 `report: dict`，客户端在序列化阶段即拦截）；多 agent 并发抢占未压测；`transcript.truncated` 截断分支未触发
 
 ## 模块覆盖矩阵（审查台账）
 

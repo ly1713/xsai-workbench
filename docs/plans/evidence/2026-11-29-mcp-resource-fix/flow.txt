@@ -1,0 +1,8 @@
+[1] pending → {   "items": [     {       "asset_id": 1,       "status": "pending",       "attempts": 0,       "created_at": "2026-11-29T19:57:29.120475"     }   ],   "count": 1,   "max_attempts": 3 }
+[2] resource 料包 → 7567 字符，顶层键=['asset_id', 'claim', 'comments', 'content', 'contract_version', 'existing_report']… contract=ext-v1
+    转录分段=4 评论=3 判据=8
+[3] claim → agent=accept-2026-agent attempts=1 lease_until=2026-11-29T20:27:32.416877 token=1f16d9aa…
+[4] submit → status=done score=86.0 produced_by=external:accept-2026-agent contract=ext-v1
+    dropped=["hook_matches[1]: criterion 'made_up_id' 不在当前判据表内（可用: conflict, emotion_peak, hook, opinion_bomb, practical, quotable, revelation, story_peak）", "hook_matches[2] (emotion_peak): 缺少 evidence"]
+[5] 回传后 pending → {   "items": [],   "count": 0,   "max_attempts": 3 }
+[6] 重复回传 → isError=True Error executing tool submit_breakdown_report: 冲突（HTTP 409）：素材 1 当前无人认领，不接受回传

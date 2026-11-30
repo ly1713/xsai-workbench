@@ -1,0 +1,26 @@
+HTTP Request: GET http://127.0.0.1:9188/api/skills/accounts "HTTP/1.1 200 OK"
+MCP server : xsai-platform
+API base   : http://127.0.0.1:9188
+API key    : 已配置 sk-Ty6uFOu…
+工具数      : 19
+✅ 连通成功，当前账号数：0
+工具清单：
+  - check_account
+  - claim_breakdown
+  - create_crawl_task
+  - export_assets
+  - get_analytics
+  - get_breakdown_packet
+  - get_transcript
+  - import_article
+  - list_accounts
+  - list_crawl_tasks
+  - list_followed_creators
+  - list_pending_breakdowns
+  - poll_qr_login
+  - release_breakdown
+  - search_assets
+  - start_qr_login
+  - submit_breakdown_report
+  - trigger_sync
+  - update_cookie

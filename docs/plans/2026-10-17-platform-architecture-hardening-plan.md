@@ -771,7 +771,7 @@ Expected: all passed。
 
 **Files:** `platform-api/app/domain/config.py`、`app/core/settings_registry.py`、`app/models.py`、`alembic/versions/0025_settings_registry.py`、`app/core/scheduler.py`、`app/services/auto_process.py`、`app/api/system.py`、`web/src/pages/Settings.vue`
 
-**Targets:** `CFG-01`、`CFG-02`、`CFG-04`、`CFG-09`、`CFG-15`、`CFG-18`、`CFG-19`、`CFG-20`、`CFG-21`、`CFG-22`、`CFG-23`、`CFG-24`、`CFG-25`、`CFG-26`、`CFG-27`、`CFG-28`、`CFG-29`、`CFG-30`、`CFG-31`、`OBS-07`、`OBS-08`
+**Targets:** `CFG-01`、`CFG-02`、`CFG-04`、`CFG-09`、`CFG-15`、`CFG-18`、`CFG-19`、`CFG-20`、`CFG-21`、`CFG-22`、`CFG-23`、`CFG-24`、`CFG-25`、`CFG-26`、`CFG-27`、`CFG-28`、`CFG-29`、`CFG-30`、`CFG-31`、`CFG-32`、`OBS-07`、`OBS-08`
 
 **关键失败测试：**
 ```python
@@ -1024,7 +1024,7 @@ def test_irreversible_migration_blocks_auto_rollback():
 
 **Files:** `platform-api/scripts/verify_release_provenance.py`、`promo-video*/scripts/audit_video.py`、`site/deploy-hk.sh`、`.github/workflows/*`、`pyproject.toml`、`scripts/check_workspace_state.sh`、`docs/license-and-usage-compliance.md`
 
-**Targets:** `OPS-03`、`OPS-04`、`OPS-05`、`OPS-06`、`OPS-07`、`OPS-08`、`OPS-18`、`OPS-23`
+**Targets:** `OPS-03`、`OPS-04`、`OPS-05`、`OPS-06`、`OPS-07`、`OPS-08`、`OPS-18`、`OPS-23`、`OPS-24`
 
 **关键失败测试：**
 ```python

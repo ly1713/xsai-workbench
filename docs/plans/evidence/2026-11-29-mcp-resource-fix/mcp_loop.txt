@@ -1,0 +1,14 @@
+[1] initialize → xsai-platform
+[2] list_tools → 19 个
+[3] list_resources → ['breakdown://contract', 'breakdown://rules/hook-criteria']
+[4] list_resource_templates → ['breakdown://packet/{asset_id}']
+[5] breakdown://contract → ok=True 1134 字符 | # 拆解报告结构（ext-v1）
+[6] breakdown://rules/hook-criteria → ok=True 399 字符 | 1. [hook] 钩子时刻：开头就制造好奇或反差的语句，让人立刻想知道后面讲什么
+[7] breakdown://packet/1 → ok=False | MCPError: 目标不存在（HTTP 404）：素材不存在
+[8] list_pending_breakdowns → {
+  "items": [],
+  "count": 0,
+  "max_attempts": 3
+}
+[9] 只读Key claim → isError=True Error executing tool claim_breakdown: 权限不足（HTTP 403）：权限不足，需要 scope: breakdown, operate, admin
+[10] 只读Key 读 contract → ok=True 1134 字符

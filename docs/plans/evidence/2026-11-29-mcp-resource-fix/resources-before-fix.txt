@@ -1,0 +1,15 @@
+=== breakdown://contract ===
+  无 JSON-RPC 响应
+  stderr: json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+  stderr:     raise UnexpectedResourceError(f"Error reading resource {uri}") from exc
+  stderr: mcp.server.mcpserver.exceptions.UnexpectedResourceError: Error reading resource breakdown://contract
+
+=== breakdown://rules/hook-criteria ===
+  无 JSON-RPC 响应
+
+=== breakdown://packet/1 ===
+  无 JSON-RPC 响应
+  stderr: httpx.HTTPStatusError: Client error '404 Not Found' for url 'http://127.0.0.1:9188/api/agent/breakdown/1/packet'
+  stderr:     raise UnexpectedResourceError(f"Error creating resource from template {uri}") from exc
+  stderr: mcp.server.mcpserver.exceptions.UnexpectedResourceError: Error creating resource from template breakdown://packet/1
+
