@@ -1,0 +1,76 @@
+{
+  "passed": true,
+  "steps": [
+    {
+      "step": "platform-api 启动",
+      "ok": true,
+      "detail": "port=33755"
+    },
+    {
+      "step": "在 platform-api 上建上游 API Key",
+      "ok": true,
+      "detail": "prefix=sk-JQs… len=46"
+    },
+    {
+      "step": "网关启动",
+      "ok": true,
+      "detail": "port=53427"
+    },
+    {
+      "step": "① 读授权服务器元数据",
+      "ok": true,
+      "detail": "issuer=http://127.0.0.1:53427"
+    },
+    {
+      "step": "② 读受保护资源元数据",
+      "ok": true,
+      "detail": "resource=http://127.0.0.1:53427/mcp"
+    },
+    {
+      "step": "③ 动态注册客户端",
+      "ok": true,
+      "detail": "client_id=gw-TZbUq392Z34zXVv…"
+    },
+    {
+      "step": "④ /authorize 只给同意页、不给授权码",
+      "ok": true,
+      "detail": "status=200 ticket=有"
+    },
+    {
+      "step": "⑤ 管理员确认后拿到授权码",
+      "ok": true,
+      "detail": "status=302 state_echo=True"
+    },
+    {
+      "step": "⑥ 授权码 + PKCE 换到访问令牌",
+      "ok": true,
+      "detail": "status=200 expires_in=3600"
+    },
+    {
+      "step": "⑦ MCP 握手（经网关）",
+      "ok": true,
+      "detail": "server=xsai-platform tools=43"
+    },
+    {
+      "step": "⑧ 工具清单与 platform-api 同源",
+      "ok": true,
+      "detail": "count=43 含 list_accounts=True"
+    },
+    {
+      "step": "⑨ 经网关调用真实工具（list_accounts）",
+      "ok": true,
+      "detail": "isError=False items=0 原文='{\\n  \"items\": [],\\n  \"count\": 0\\n}'"
+    },
+    {
+      "step": "⑩ 列表工具信封一致（items/count）",
+      "ok": true,
+      "detail": "count=0 items=0"
+    },
+    {
+      "step": "⑪ 撤销令牌后立即拒绝",
+      "ok": true,
+      "detail": "status=401"
+    }
+  ],
+  "work_dir": "/tmp/gw-acceptance"
+}

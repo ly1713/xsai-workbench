@@ -1,0 +1,24 @@
+services:
+  gateway:
+    build: .
+    image: mcp-oauth-gateway:local
+    container_name: mcp-oauth-gateway
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # 只绑回环：公网入口由反代（nginx / 内网穿透）提供，网关本身不直接对外。
+      # 直接 -p 9300:9300 会把 HTTP 原始端口暴露到公网，而 OAuth 令牌在
+      # URL 与请求头里传输，明文 HTTP 等于公开凭证。
+      - "127.0.0.1:9300:9300"
+    volumes:
+      - ./data:/app/data
+    networks:
+      - platform
+
+networks:
+  platform:
+    external: true
+    # 必须与 platform-api 的 compose 用同一个网络，网关才能用服务名访问上游。
+    # 若 platform-api 用的是默认网络，改成：
+    #   name: <platform-api 的 compose 项目名>_default
+    name: platform-api_default
