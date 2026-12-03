@@ -216,7 +216,7 @@ git commit -m "docs: add architecture hardening backlog and plan"
 - Produces: `build_api_router(group) -> APIRouter`。
 - Produces: `PUBLIC_ROUTES = frozenset({...})` 与 `assert_routes_classified(app)`。
 
-**Targets:** `SEC-01`
+**Targets:** `SEC-01`、`OPS-25`
 
 - [x] **Step 1: 写失败测试**
 
