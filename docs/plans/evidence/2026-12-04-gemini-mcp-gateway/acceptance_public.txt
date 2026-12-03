@@ -1,0 +1,20 @@
+[PASS] issuer 与公网地址一致
+[PASS] resource 指向 /mcp
+[PASS] 授权服务器指向自己
+[PASS] 未授权返回 401
+[PASS] 401 带 resource_metadata
+[PASS] 动态注册返回 client_id
+[PASS] 同意页可打开
+[PASS] 同意页带 ticket
+[PASS] 错误管理员密码被拒
+[PASS] 同意后 302 回跳
+[PASS] 拿到 access_token
+[PASS] 有 refresh_token
+[PASS] MCP 握手成功
+[PASS] 工具列表非空
+[PASS] list_accounts 拿到真实数据
+[PASS] search_assets 拿到真实数据
+[PASS] 授权码不可重放
+[PASS] 授权码重放会连带撤销令牌
+
+18 PASS / 0 FAIL
