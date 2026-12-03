@@ -76,6 +76,7 @@ async def forward(
     upstream_url: str,
     upstream_key: str,
     timeout: float,
+    upstream_host: str = "",
 ) -> StreamingResponse:
     """把一次请求转发到上游并流式回传。"""
 
@@ -92,6 +93,11 @@ async def forward(
         headers=_filtered_request_headers(headers, upstream_key),
         content=body or None,
     )
+    # ``Host`` 在 ``_filtered_request_headers`` 里被丢掉了（客户端发的是网关自己的
+    # 域名，直传上游没意义），于是 httpx 会按 ``target`` 自动填服务名。上游那边
+    # 的 DNS-rebinding 白名单只认外部域名，服务名一律 421 —— 必须在这里补回来。
+    if upstream_host:
+        req.headers["Host"] = upstream_host
     try:
         resp = await client.send(req, stream=True)
     except httpx.HTTPError as exc:

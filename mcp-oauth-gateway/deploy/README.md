@@ -43,7 +43,21 @@ GATEWAY_PUBLIC_BASE=https://mcp.example.com   # Gemini 填的那个地址的源
 GATEWAY_UPSTREAM_URL=http://platform-api:9100/mcp
 GATEWAY_UPSTREAM_KEY=sk-你在第 1 步建的那把
 GATEWAY_ADMIN_PASSWORD=你信任的一个强密码       # 同意页用它确认授权人
+GATEWAY_UPSTREAM_HOST=mcp.example.com          # ★ 见下，接 platform-api 必须填
 ```
+
+> **`GATEWAY_UPSTREAM_HOST` 是接 platform-api 时的必填项，漏了必踩坑。**
+> platform-api 的远程 MCP 端点在 `/mcp` 之前先过 DNS-rebinding 防护
+> （`PLATFORM_MCP_ALLOWED_HOSTS`），它**只认外部域名**。网关不写这一项时，
+> httpx 会按上游 URL 自动把 `Host` 填成服务名（`platform-api:9100`），上游
+> 一律回 `421 Invalid Host header`。
+>
+> 这个坑的恶劣之处在于**它只在工具调用时暴露**：元数据、动态注册、同意页、
+> 令牌交换全都成功，客户端连接看起来是好的，一调工具就失败，而错误信息
+> 完全指不到 `Host` 这一层。
+>
+> 填**上游白名单里已经有的那个域名**（和你直连 `mcp.example.com` 时用的同一个），
+> 这样不必为了迁就网关去放宽上游的白名单。
 
 > **`GATEWAY_PUBLIC_BASE` 是最容易配错、也最难自查的一项。**
 > issuer 由它拼出，客户端会对 issuer 做**精确字符串**比对。写成内网地址
@@ -156,6 +170,7 @@ curl -s -i -X POST https://mcp.example.com/mcp -H 'content-type: application/jso
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | Gemini 报 `invalid issuer` | `GATEWAY_PUBLIC_BASE` 与访问地址不一致 | 改 `.env`，逐字符对齐 |
+| 授权成功但工具全报 421 | `GATEWAY_UPSTREAM_HOST` 没填，上游 DNS-rebinding 拒了服务名 | 填成上游白名单里的外部域名 |
 | 一直在转圈，没有同意页 | 反代只转了 `/mcp`，元数据拿不到 | 改成全量转发 |
 | 同意页打不开 / 白屏不了 | 反代开了缓冲，SSE 被攒住 | `proxy_buffering off` |
 | 授权成功但工具全报错 | `GATEWAY_UPSTREAM_KEY` 错了或那把 Key 被禁用 | 查 `docker compose logs`，重发一把 Key |

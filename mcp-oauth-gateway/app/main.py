@@ -365,6 +365,7 @@ async def mcp_endpoint(request: Request, rest: str = ""):
         upstream_url=s.upstream_url,
         upstream_key=s.upstream_key,
         timeout=s.upstream_timeout,
+        upstream_host=s.upstream_host,
     )
 
 

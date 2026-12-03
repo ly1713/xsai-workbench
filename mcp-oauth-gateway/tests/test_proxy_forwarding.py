@@ -20,6 +20,10 @@ from tests.conftest import authorize_and_consent, get_token, pkce_pair, register
 
 UPSTREAM_KEY = "sk-upstream-test"
 FAKE_UPSTREAM_PORT = 9987
+# 上游白名单里「已经有的那一个外部域名」。网关必须原样把它当 Host 发过来，
+# 而不是自动填成服务名 —— 后者是 421，且只在工具调用时才暴露。
+UPSTREAM_HOST = "mcp.upstream.example.com"
+ALLOWED_HOSTS = {UPSTREAM_HOST}
 
 # 上游记录收到的请求，供断言检查。
 SEEN: list[dict] = []
@@ -36,9 +40,18 @@ def _build_upstream() -> FastAPI:
                 "method": request.method,
                 "authorization": request.headers.get("authorization", ""),
                 "session": request.headers.get("mcp-session-id", ""),
+                "host": request.headers.get("host", ""),
                 "body": body.decode("utf-8", "replace"),
             }
         )
+        # 模拟 platform-api 的 DNS-rebinding 防护：只认外部域名，服务名一律 421。
+        # 网关若没把 Host 补成外部域名，这里就是唯一的拦截点。
+        if request.headers.get("host", "") not in ALLOWED_HOSTS:
+            return JSONResponse(
+                {"error": "Invalid Host header"},
+                status_code=421,
+                headers={"content-type": "application/json"},
+            )
         auth = request.headers.get("authorization", "")
         if auth != f"Bearer {UPSTREAM_KEY}":
             return JSONResponse({"error": "上游拒绝：Key 不对"}, status_code=401)
@@ -81,6 +94,7 @@ def live_client(tmp_path, monkeypatch, upstream_server):
     monkeypatch.setenv("GATEWAY_PUBLIC_BASE", "https://mcp.example.com")
     monkeypatch.setenv("GATEWAY_UPSTREAM_URL", f"{upstream_server}/mcp")
     monkeypatch.setenv("GATEWAY_UPSTREAM_KEY", UPSTREAM_KEY)
+    monkeypatch.setenv("GATEWAY_UPSTREAM_HOST", UPSTREAM_HOST)
     monkeypatch.setenv("GATEWAY_ADMIN_PASSWORD", "hunter2")
     monkeypatch.setenv("GATEWAY_DATABASE_URL", f"sqlite:///{tmp_path}/gw2.sqlite")
 
@@ -199,6 +213,24 @@ def test_sse_stream_is_forwarded_incrementally(live_client):
         assert r.status_code == 200
         chunks = b"".join(r.iter_bytes()).decode()
     assert "chunk-0" in chunks and "chunk-2" in chunks
+
+
+def test_host_header_is_rewritten_to_upstream_allowlist(live_client):
+    """网关必须把 Host 补成上游白名单里的外部域名。
+
+    不补的后果是**整条 OAuth 全绿、每次工具调用 421**：客户端发来的 Host 是网关
+    自己的域名，直传上游没意义，所以转发层会丢掉它；丢掉之后 httpx 会按
+    ``upstream_url`` 自动填服务名，而上游的 DNS-rebinding 白名单只认外部域名。
+    这个坑只有在「真上游会校验 Host」时才露头，假上游不校验就永远看不到。
+    """
+    token = _get_access_token(live_client)
+    r = live_client.post(
+        "/mcp",
+        json={"jsonrpc": "2.0", "method": "initialize", "id": 1},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert r.status_code == 200, r.text
+    assert SEEN[-1]["host"] == UPSTREAM_HOST
 
 
 def test_request_body_is_forwarded_unchanged(live_client):

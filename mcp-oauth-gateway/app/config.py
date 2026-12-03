@@ -45,6 +45,17 @@ class Settings(BaseSettings):
 
     # --- 上游 ---
     upstream_timeout: float = 300.0
+    # 转发给上游时用的 ``Host`` 头。留空＝按 ``upstream_url`` 自动填。
+    #
+    # 几乎总是需要显式写：platform-api 的远程 MCP 端点在 ``/mcp`` 之前先过一层
+    # DNS-rebinding 防护（``PLATFORM_MCP_ALLOWED_HOSTS``），它**只认外部域名**。
+    # 网关用服务名连上游时，不写这一项就会被自动填成 ``platform-api-mcp:9100``，
+    # 上游回 ``421 Invalid Host header`` —— 而 OAuth 握手、同意页、令牌全都成功，
+    # 只有工具调用失败，错误信息完全指不到真实原因。
+    #
+    # 值应当是上游白名单里**已经有的那个外部域名**（如 ``mcp.xsai5.xyz``）。
+    # 这样不必为了迁就网关去放宽上游的白名单。
+    upstream_host: str = ""
 
     model_config = SettingsConfigDict(env_prefix="GATEWAY_", env_file=".env", extra="ignore")
 
