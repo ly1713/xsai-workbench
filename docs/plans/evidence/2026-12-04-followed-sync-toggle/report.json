@@ -1,0 +1,94 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "页面渲染出博主卡片",
+      "ok": true,
+      "detail": {
+        "cards": 3
+      }
+    },
+    {
+      "name": "卡片上同步开关只有一个",
+      "ok": true,
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "name": "卡片上不再有独立的关注关系开关",
+      "ok": true,
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "name": "列表页没有独立的「自动下载」控件",
+      "ok": true,
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "name": "拿到目标订阅 id",
+      "ok": true,
+      "detail": {
+        "sub_id": 3
+      }
+    },
+    {
+      "name": "打开同步后 sync_videos 与 auto_download 同时为 true",
+      "ok": true,
+      "detail": {
+        "sync_videos": true,
+        "auto_download": true,
+        "enabled": true
+      }
+    },
+    {
+      "name": "打开同步后文案显示「同步中 · 自动下载」",
+      "ok": true,
+      "detail": "同步中 · 自动下载"
+    },
+    {
+      "name": "关闭同步后 sync_videos 与 auto_download 同时为 false",
+      "ok": true,
+      "detail": {
+        "sync_videos": false,
+        "auto_download": false,
+        "enabled": true
+      }
+    },
+    {
+      "name": "弹窗里有「启用同步」",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "弹窗里没有「自动下载」",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "弹窗里没有「关注视频」",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "api_5xx": [],
+  "target": {
+    "sub_id": 3,
+    "after_on": {
+      "sync_videos": true,
+      "auto_download": true,
+      "enabled": true
+    },
+    "after_off": {
+      "sync_videos": false,
+      "auto_download": false,
+      "enabled": true
+    }
+  }
+}

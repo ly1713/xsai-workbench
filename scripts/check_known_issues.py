@@ -18,7 +18,7 @@ PLAN_TASK = re.compile(r"^### Task (\d+\.\d+)：(.+)$", re.M)
 PLAN_TASK_REF = re.compile(r"T(\d+\.\d+)")
 REQUIRED_ISSUE_FIELDS = ("严重级别", "架构根因", "计划任务", "关闭记录")
 REQUIRED_ARC_FIELDS = ("子问题", "关闭记录")
-ISSUE_ID = re.compile(r"(?:SEC|EXEC|SYNC|CRAWL|CFG|DATA|OBS|UI|OPS|MCP)-\d+")
+ISSUE_ID = re.compile(r"(?:SEC|EXEC|SYNC|CRAWL|CFG|DATA|OBS|UI|OPS|MCP|API)-\d+")
 CLOSURE_DATE = re.compile(r"\b20\d{2}-\d{2}-\d{2}\b")
 UNVERIFIED = re.compile(
     r"not run|未验证|未执行|待修复|待复验|待真实|进行中|尚未|TODO|TBD", re.I
