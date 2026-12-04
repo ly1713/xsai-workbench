@@ -1,0 +1,11 @@
+bash: warning: setlocale: LC_ALL: cannot change locale (zh_CN.UTF-8)
+[PASS] 香港隧道：握手成功  :: name='xsai-platform' title=None version='' description=None website_url=None icons=None
+[PASS] 香港隧道：工具调用打到真后端  :: {
+  "items": [
+    {
+      "id": 2,
+      "platform": "bilibili",
+      "display_name": "众推帮",
+      "status": "active",
+
+2 PASS / 0 FAIL

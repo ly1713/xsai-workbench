@@ -1,0 +1,6 @@
+[PASS] read-only Key 调 delete_asset 被拒  :: Error executing tool delete_asset: 权限不足（HTTP 403）：权限不足，需要 scope: operate, admin
+[PASS] read-only Key 调 create_crawl_task 被拒  :: Error executing tool create_crawl_task: 权限不足（HTTP 403）：权限不足，需要 scope: operate, admin
+[PASS] read-only Key 调 process_asset 被拒  :: Error executing tool process_asset: 权限不足（HTTP 403）：权限不足，需要 scope: operate, admin
+[PASS] read-only Key 调 update_cookie 被拒  :: Error executing tool update_cookie: 权限不足（HTTP 403）：权限不足，需要 scope: operate, admin
+
+4 PASS / 0 FAIL

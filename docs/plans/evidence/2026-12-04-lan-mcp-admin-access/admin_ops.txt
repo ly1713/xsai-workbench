@@ -1,0 +1,27 @@
+[PASS] 握手成功  :: name='xsai-platform' title=None version='' description=None website_url=None icons=None
+[PASS] 工具清单非空  :: 43 个工具
+[PASS] 管理类工具都在清单里  :: 5/5
+[PASS] list_accounts 拿到真数据  :: {
+  "items": [
+    {
+      "id": 2,
+      "platform": "bilibili",
+      "display_name": "众推帮",
+     
+[PASS] search_assets 拿到真数据  :: {
+  "items": [
+    {
+      "asset_id": 9266,
+      "content_id": 9266,
+      "title": "Agent，如何与企业业务
+[PASS] 拿到一个 asset_id  :: 9266
+[PASS] 可逆写操作被放行（刷新指标）  :: {
+  "job_id": 1309
+}
+[PASS] 删除不再被 scope 挡住（撞不存在的 id 应报「不存在」）  :: Error executing tool delete_asset: 目标不存在（HTTP 404）：素材不存在或已删除
+[PASS] 扫码登录不再被 scope 挡住  :: {
+  "session_id": "e9bf5d8b31804287aca6c80b5ef83005",
+  "platform": "douyin",
+  
+
+9 PASS / 0 FAIL
