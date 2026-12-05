@@ -357,7 +357,7 @@ git commit -m "test: codify job run status invariants"
 - Produces: `SafeHtml` Vue props `{ html: string }`。
 - Consumes: `raw_payload` 表（保存原始 HTML）。
 
-**Targets:** `SEC-02`、`SEC-07`、`SEC-10`、`SEC-11`、`SEC-12`、`SEC-13`、`SEC-14`、`UI-11`
+**Targets:** `SEC-02`、`SEC-07`、`SEC-10`、`SEC-11`、`SEC-12`、`SEC-13`、`SEC-14`、`SEC-15`、`UI-11`
 
 - [ ] **Step 1: 写失败测试**
 
@@ -925,7 +925,7 @@ def test_patch_subscription_does_not_reset_unedited_fields(client, session):
 
 **Files:** `platform-api/app/domain/workflow.py`、`app/services/workflow_engine.py`、`app/models.py`、`alembic/versions/0026_pipeline_workflow.py`、`app/core/events.py`、`app/services/event_outbox.py`、`app/api/pipeline.py`、`web/src/pages/Assets.vue`
 
-**Targets:** `EXEC-04`、`EXEC-08`、`EXEC-09`、`OBS-01`、`OBS-02`、`OBS-03`、`OBS-04`、`UI-05`、`UI-12`
+**Targets:** `EXEC-04`、`EXEC-08`、`EXEC-09`、`EXEC-11`、`OBS-01`、`OBS-02`、`OBS-03`、`OBS-04`、`UI-05`、`UI-12`
 
 **关键失败测试：**
 ```python

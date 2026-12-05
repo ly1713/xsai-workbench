@@ -62,7 +62,7 @@
 - 现状：路由靠每个 `APIRouter(dependencies=[...])` 自行记得鉴权；SSE 漏挂，文章 HTML 直接信任远端内容，秘密仍可能进入普通 KV。
 - 目标：所有非公开路由默认拒绝；公开路由必须出现在显式 allowlist；所有外部 HTML、事件、错误文本都经过边界清洗；秘密只进加密存储。
 - 验收：新增路由如果没分类，测试直接失败；未登录访问 SSE、设置、素材、Skills 管理端均返回 401；恶意文章脚本不执行。
-- 子问题：`SEC-01`、`SEC-02`、`SEC-03`、`SEC-04`、`SEC-05`、`SEC-06`、`SEC-07`、`SEC-08`、`SEC-09`、`SEC-10`、`SEC-11`、`SEC-12`、`SEC-13`、`SEC-14`、`MCP-01`。
+- 子问题：`SEC-01`、`SEC-02`、`SEC-03`、`SEC-04`、`SEC-05`、`SEC-06`、`SEC-07`、`SEC-08`、`SEC-09`、`SEC-10`、`SEC-11`、`SEC-12`、`SEC-13`、`SEC-14`、`SEC-15`、`MCP-01`。
 - 结构性验证: 2026-10-18 · SSE 端点已挂 `Depends(security.require_admin)`；文章正文在 `parse_article_html` 出口统一走 `sanitize_article_html` 白名单；前端 `SafeHtml` 用 DOM 白名单重建；普通设置拒绝 secret 键。2026-10-19 · API Key 与管理员登录限流迁到数据库条件 UPSERT，管理员会话只存摘要落库；远端文章图片/头像统一同源代理，全站安全响应头与兜底路由扫描测试落地。2026-10-20 · 图片边界从单一远端 MIME 检查升级为“声明类型白名单 + 位图文件签名”，历史缓存每次读取都重新校验，旧缓存不能绕过新边界。
 - 关闭记录: 2026-10-19 · Evidence: `tests/test_route_security.py` 2 passed（含全部非公开 `/api` 路由匿名拒绝扫描）；`tests/test_auth_hardening.py` 8 passed；`tests/test_web_hardening.py` 7 passed；`tests/test_spa_static_boundary.py` 4 passed；本机 Chromium `docs/plans/evidence/2026-10-19-adversarial-security/result.json` 的 `passed=true`，安全头存在、私网图片被移除、签名代理 200、未签名 404、无 console/pageerror。2026-10-20 · Evidence: `tests/test_egress_ssrf.py` 17 passed，历史文章缓存中的 HTML 被拒绝、错误位图声明按签名重标注 · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 1106 passed, 0 skipped
 
@@ -71,7 +71,7 @@
 - 现状：API 可以直接跑长同步；handler 用 `return` 表达失败；`job_queue`、`sync_run`、`crawl_run`、`media_asset` 各自维护状态，彼此不约束。
 - 目标：API 只提交命令；worker 执行；每个任务有统一 `JobOutcome`、重试分类、心跳、终态和领域运行记录；失败立即对账，不靠 30 分钟 janitor 猜。
 - 验收：任何业务失败都不能留下 `job=done`；任何 `running` 领域记录都能追溯到 job；API 重启不会留下永久 `running`。
-- 子问题：`EXEC-01`、`EXEC-02`、`EXEC-03`、`EXEC-05`、`EXEC-06`、`EXEC-08`、`EXEC-09`、`SYNC-01`、`CRAWL-01`、`DATA-07`、`EXEC-10`。
+- 子问题：`EXEC-01`、`EXEC-02`、`EXEC-03`、`EXEC-05`、`EXEC-06`、`EXEC-08`、`EXEC-09`、`SYNC-01`、`CRAWL-01`、`DATA-07`、`EXEC-10`、`EXEC-11`。
 - 结构性验证: 2026-10-18 · 新增命令入口 `app/application/commands/`；runner 统一 `JobOutcome` 终态；job/run 增加 heartbeat 与 job_id；`run_reconciler` 接入 worker 启动与周期对账；前端按 job/run 轮询；迁移 `0023_execution_plane.py`。
 - 关闭记录: 2026-10-18 · Evidence: `tests/test_execution_plane.py` -> 11 passed；本机 Chromium 手动同步显示“已提交同步任务 #1”，worker 后 `job=done/run=success`，采集 `job=done/run=success/fetched=50`，截图 `docs/plans/evidence/2026-10-18-execution-plane/` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 897 passed, 1 skipped
 
@@ -90,7 +90,7 @@
 - 现状边界: 下载画质已经由 `DownloadPolicy` 消费；ARC-04 仍未关闭的是**加工阶段依赖**（转录 → 理解 → 拆解），不再包含 `CFG-03` 的下载策略问题。
 - 目标：用 `pipeline_run`/`pipeline_step` 表达阶段依赖；只有前置成功后，后续步骤才进入 ready 状态。
 - 验收：自动拆解只有在所需转录/理解完成后才执行；强制重跑也不会绕过依赖或重复计费。
-- 子问题：`EXEC-04`。
+- 子问题：`EXEC-04`、`EXEC-11`。
 - 结构性验证: 2026-10-19 · 新增声明式 DAG（`app/domain/workflow.py`）与持久化 `pipeline_run` / `pipeline_step`；下载、手动 API、自动门控都只注册步骤，由 `workflow_engine` 在 job 成功终态放行下游。步骤支持 `waiting_prerequisite`、强制重跑只重置目标及下游且不绕过前置；拆解服务自身也硬校验转录和视频理解结果，避免任何旁路生成降级报告。迁移 `0026_pipeline_workflow.py` 已在真实 PostgreSQL 上完成升降级验证。
 - 关闭记录: 2026-10-19 · Evidence: `uv run pytest tests/test_workflow_engine.py -q` -> 16 passed；覆盖无转录时拆解等待、转录成功才放行理解、理解成功才放行拆解、失败不推进、强制重跑保留依赖、重复请求不重复建 job、已有目标不被重复计费、真实 runner 成功终态推进。迁移 `uv run pytest tests/test_migration_0026_pipeline_workflow.py -q` -> 1 passed。本机 Chromium 验收见 `docs/plans/evidence/2026-10-19-workflow-dag/result.json`、`result-desktop.json`、`result-narrow.json`、`workflow-desktop.png`、`workflow-narrow.png`；以真实点击打开详情，断言过渡结束、步骤链位于视口内、截图非空，页面显示转录排队、理解/拆解等待前置，控制台/页面/5xx 均无错误，1440/390 均无横向溢出 · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 1106 passed, 0 skipped；`cd web && npm run build` 成功
 
@@ -186,6 +186,17 @@
 - 验收标准: 远端声明类型与文件签名都必须命中位图白名单；历史缓存每次读取都重新识别签名，声明错误时按签名重标注；无位图签名的旧缓存一律视为未命中；文章图片、头像、封面三条读取路径都有回归，且错误响应不回显脚本。
 - 修复方向: 把“位图类型 + 文件签名”收敛为 `validate_image_bytes()` 单一边界；`fetch_image()` 与所有本地缓存读取复用同一函数；旧缓存只在签名可识别时放行，否则回落到受控出站边界或返回受控 4xx/5xx。
 - 关闭记录: 2026-10-20 · Evidence: `app/core/egress.py` 新增 `_signature_image_type()` 与 `validate_image_bytes(content, declared_type, allow_missing_type=False)`，远端缺 MIME、声明非位图或字节签名不匹配均抛 `EgressContentTypeBlocked`；`app/core/media_cache.py::read()` 每次读取重新校验并按签名返回规范 MIME，`app/api/assets.py::_read_cached_cover()` 对旧封面缓存同样重校验。`tests/test_egress_ssrf.py` 17 passed（HTML 伪装成 PNG、旧缓存错误位图声明按签名重标注、旧缓存 HTML 返回 `None`）；`tests/test_web_hardening.py` 7 passed（文章旧缓存 HTML 不得回传，最终 `422`）；`tests/test_download_mirrors.py` 11 passed（封面旧缓存 HTML 不得回传，响应为 JSON 且不含 `<script>`） · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 1106 passed, 0 skipped；`cd web && npm run build` 成功
+
+### [ ] SEC-15 · 封面缓存命中的素材全部 500：`except` 子句里的名字写在 `try` 里
+
+- 严重级别: P2
+- 架构根因: ARC-01
+- 计划任务: T1.1
+- 证据: 2026-12-05 跑「视频理解执行方」的浏览器验收时，`/api/assets/{id}/cover` 连出 4 次 500，后端 traceback 为 `UnboundLocalError: cannot access local variable 'EgressContentTypeBlocked' where it is not associated with a value`（`app/api/assets.py:592`）。成因：`SEC-12`/`SEC-14` 给 `_read_cached_cover()` 加缓存重校验时，把 `EgressContentTypeBlocked` 的 import 写在了 `try` **内部**，而 `except (OSError, ValueError, KeyError, EgressContentTypeBlocked)` 在同一函数里——Python 在函数编译期就把它当局部名，`except` 求值时它还没绑定。只要 `try` 内真的抛异常（元数据缺 `file` 键、data 文件被清掉）就必然走到这里。换句话说：**凡是有封面缓存的素材一律 500**，而这正是生产上的常态。该缺陷自 `2b82195`（v1.0.8）起存在，一路带到 v1.0.22。
+- 影响: 素材库、总览、采集详情里所有已缓存封面的卡片都是破图 + 一串 500；同时把「图片代理可用」这条判断彻底污染——真正需要靠 500 发现的故障会淹没在这片噪声里。与本轮的视频理解改动无关，是顺手撞出来的存量缺陷。
+- 验收标准: 有封面缓存且缓存完好 → `200` + `image/*` + 原字节；缓存被投毒（HTML/SVG 伪装）→ 丢弃缓存回落到远端，不回传脚本；缓存只有元数据、data 文件缺失 → 有确定的业务码（回落远端）而不是 `UnboundLocalError` 的 500。第三条是**唯一**能触发 `except` 的形态，前两条走的是正常返回分支，写它们抓不到这个 bug。
+- 修复方向: `EgressContentTypeBlocked` 提到**模块级** import，与 `is_public_image_url` 同一行；`try` 内只留 `validate_image_bytes`。回归测试必须构造「`try` 内真抛异常」的输入，否则测试会一直绿着而缺陷还在。
+- 关闭记录: [evidence:SEC-15] 修复已提交 `bb34fcd`（分支 `feat/understand-executor`），**尚未合入 main，故不勾选**。2026-12-05 · Evidence: 先加的两条用例（正常缓存、投毒缓存）在修复前后都是绿的——正常缓存走正常返回分支，`except` 整段不执行；补上 `test_cover_proxy_survives_truncated_cache`（元数据在、`.bin` 不在 → `FileNotFoundError` 进 `except`）后，未修版本重现 `UnboundLocalError`，修复后 `tests/test_egress_ssrf.py` 20 passed。修复内容为把 `EgressContentTypeBlocked` 移到模块级 import，并在原地留注释说明为什么不能写在 `try` 里 · Regression: `.venv/bin/python -m pytest -q` -> 1664 passed, 2 skipped；`npx vite build` 成功；本机真实 Chromium 验收 `docs/plans/evidence/2026-12-05-understand-executor-ui/report.json` 的 `api_5xx` 由 4 条降为 0 条
 
 ### [x] ARC-07 · 前后端契约靠手写，死字段无法被发现
 
@@ -568,6 +579,19 @@
 - 验收标准: 协程取消和 `BaseException` 都会把审计行落为 `error`；进程崩溃遗留的 `running` 由周期对账回收；仍被健康 job 心跳持有的慢调用不被误杀；审计行终态含 `finished_at`、`error_class` 与可读错误。
 - 修复方向: 网关用异步上下文守卫覆盖取消路径；`reconcile_runs()` 在同一执行平面总账内按时间回收无主审计行，并识别 `analyze`/`understand_video`/`breakdown` 的活跃 job；补取消、超时、活动 job 三类回归。
 - 关闭记录: [evidence:EXEC-10] 2026-10-21 · Evidence: `ModelAccessService._attempt()` 作为异步上下文守卫包住两次真实调用，`asyncio.CancelledError` 与其它 `BaseException` 会立即写 `status=error`、`error_class=cancelled|interrupted` 和 `finished_at`；正常 `Exception` 仍由原有分类与主备切换路径收口，避免重复覆盖详细错误。`reconcile_runs()` 在同一总账里回收超过阈值、且没有健康 `analyze/understand_video/breakdown` job 持有的 `ModelCallAttempt`，写 `stale_running` 与可重试提示。回归覆盖取消后不留 running、超时审计行被回收、新调用不被误杀、活动 job 持有的慢调用保持 running；`tests/test_model_access_routing.py tests/test_execution_plane.py` 22 passed · Regression: `.venv/bin/python -m pytest tests/ -q --disable-warnings -rs` -> 1208 passed, 2 skipped；两项 PostgreSQL 专项以 `XSAI_TEST_PG_URL` 运行 -> 3 passed
+
+### [ ] EXEC-11 · 「视频理解没配置」被记成任务失败，且无法交给外部 agent
+
+- 严重级别: P1
+- 架构根因: ARC-02 / ARC-04
+- 计划任务: T3.1
+- 证据: 2026-12-05 NAS 实测（非估算）：`job_queue` 中 `understand_video` 失败 **292** 条，按 `error` 分组为「封面判类没有配置可用模型」158 /「未配置大模型 Base URL」119 /「视频理解调用失败，且没有可用备用模型」15。前两类属缺配置（`cover_classify` 槽位为空是 158 条的独立成因，主槽位配了也会失败）；第三类在 `model_call_attempt` 里 44 条记录中 38 条为 `上游 HTTP 502 ... 120-second Proxy Read Timeout`、6 条为网关 502 HTML，且近 6 天每天仍新增约 9 条。`model_assignment` 现状：`video_understanding=33`（无备用）、`cover_classify=4`、`text_analysis=4`。
+- 影响: 用户「还没配」这一正常状态被写成运维故障并触发告警；手动点「视频理解」只会再多一条同样的失败；想自己用 MCP 做完也没有通道（`/api/agent` 只有拆解，`/api/skills` 只有只读 `GET understanding`，且外部拿不到视频文件）。跳过时素材层还写成 `understand_status=pending`，界面显示「排队中」而队列里什么都没有——NAS 上实测 277 条。
+- 与 `CFG-19` 的关系: CFG-19 讲「页面没把缺失的下一步讲清楚」（UI 层），本条讲「执行平面把正常态当故障 + 缺外派通路」（执行层）。两者共享 `model_access_setup_state()` 的判定，但修的是不同层，不合并。
+- 与上游 502 的关系: 那 15 条是**另一个病**（配了但不通），单列在 `plans/2026-12-05-understand-executor-and-degradation-design.md` §9 的可选熔断阶段，不用本条勾选来冒充已修。
+- 验收标准: 两个必需槽位全空时请求理解 → `200` / 该素材 `understand_video` job 数 **= 0** / 步骤 `status="skipped"` 且 `skip_reason` 非空 / `understand_status="skipped"` 且 `error` 为空；只配 `video_understanding` 不配 `cover_classify` 仍 `SKIP` 且原因指向 `cover_classify`；`classify_enabled=false` 时同一状态改判 `RUN`；配好两槽位后同一请求真的跑起来；理解被跳过时 `breakdown` 也 `skipped` 且原因含 `blocked_by:understand_video`；跳过不占高级档预算；`executor=external` 无模型时仍 `EXTERNAL`；外派跑完 `model_call_attempt` 中 `understand_video` 行数不增加；回传行 `produced_by="external:<agent>"`、内部兜底 `internal:fallback`；拆解相关测试全绿且断言未修改；真实浏览器里「已跳过」为中性色、附原因与「去配置模型」入口，无红色告警、无 console/pageerror/5xx；NAS 上同一素材重复跑两次，`job_queue` / `media_asset` / `video_understanding` 净变化为零。
+- 修复方向: `app/services/understand_dispatch.py::decide()` 作为唯一判定（顺序固定 `off` → `external` → 缺模型 → `run`）；闸门只接在 `_queue_ready_steps`（全仓唯一 `ready → queued` 出口）；`pipeline_step.skip_reason` 落库并由 `_refresh_waiting_states` 向依赖传播；外派不在 `_queue_ready_steps` 发 job 而是标 `StepState.EXTERNAL`，由 `claim_lease` 抽取出的租约机制承接（拆解改为委托同一实现）；`app/api/agent_understanding.py` 提供料包/认领/回传/释放四条 HTTP 通道 + 签名 media，MCP 侧新增 5 个工具走 `understand` scope；前端 `Assets.vue` 用中性色表达跳过与外派，`Settings.vue` 新增与拆解**独立**的执行方开关（两条写路径，共用 PUT 会让改理解顺手改掉拆解）。
+- 关闭记录: [evidence:EXEC-11] 本项保持未关闭，等 P7 NAS 验收。2026-12-05 · Evidence: 代码与测试已落地（P0–P6），NAS 侧真实数据验收未执行。`tests/test_understand_settings_api.py` 6 passed、`tests/test_agent_understanding.py` 17 passed、`tests/test_understand_handler_external.py` 2 passed、`tests/test_understand_dispatch.py` 10 passed；本机真实 Chromium 对素材详情页验收：`executor=off` → 步骤「已跳过 / 视频理解已在设置里关闭」、`no_assignment` → 「没有分配模型」+「去配置模型」链接（点击走 router 到 `#/models`，不整页刷新）、`external` → 「料包已备好，等外部 Agent 认领」，三态均为 `wf-step mute` 虚线中性色；`docs/plans/evidence/2026-12-05-understand-executor-ui/report.json` 18 项断言全过、`api_5xx=[]`、`page_errors=[]`、剩余 10 条 console error 与 UI-14 的 10 次头像 422 按条数对账（非本次改动） · Regression: `.venv/bin/python -m pytest -q` -> 1664 passed, 2 skipped；`npx vite build` 成功
 
 ## P1 · 认证与外部写入
 
