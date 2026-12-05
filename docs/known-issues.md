@@ -71,7 +71,7 @@
 - 现状：API 可以直接跑长同步；handler 用 `return` 表达失败；`job_queue`、`sync_run`、`crawl_run`、`media_asset` 各自维护状态，彼此不约束。
 - 目标：API 只提交命令；worker 执行；每个任务有统一 `JobOutcome`、重试分类、心跳、终态和领域运行记录；失败立即对账，不靠 30 分钟 janitor 猜。
 - 验收：任何业务失败都不能留下 `job=done`；任何 `running` 领域记录都能追溯到 job；API 重启不会留下永久 `running`。
-- 子问题：`EXEC-01`、`EXEC-02`、`EXEC-03`、`EXEC-05`、`EXEC-06`、`EXEC-08`、`EXEC-09`、`SYNC-01`、`SYNC-03`、`CRAWL-01`、`DATA-07`、`EXEC-10`、`EXEC-11`。
+- 子问题：`EXEC-01`、`EXEC-02`、`EXEC-03`、`EXEC-05`、`EXEC-06`、`EXEC-08`、`EXEC-09`、`SYNC-01`、`SYNC-03`、`CRAWL-01`、`DATA-07`、`EXEC-10`、`EXEC-11`、`UI-20`。
 - 结构性验证: 2026-10-18 · 新增命令入口 `app/application/commands/`；runner 统一 `JobOutcome` 终态；job/run 增加 heartbeat 与 job_id；`run_reconciler` 接入 worker 启动与周期对账；前端按 job/run 轮询；迁移 `0023_execution_plane.py`。
 - 关闭记录: 2026-10-18 · Evidence: `tests/test_execution_plane.py` -> 11 passed；本机 Chromium 手动同步显示“已提交同步任务 #1”，worker 后 `job=done/run=success`，采集 `job=done/run=success/fetched=50`，截图 `docs/plans/evidence/2026-10-18-execution-plane/` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 897 passed, 1 skipped
 
@@ -108,7 +108,7 @@
 - 现状：`TaskLog` 只写不读；SSE 没有前端连接且未鉴权；看板只统计 job 表，不统计领域失败；队列页只用前 100 条计算总数；`pending` 与 `failed` 的语义在 UI、API 和注释之间漂移。
 - 目标：任务/运行/步骤都有查询 API；SSE 通过事件 outbox 跨进程传递；看板区分技术失败与业务失败；分页与总数来自全量聚合；`JobStats` 是状态口径的唯一定义。
 - 验收：任一失败能在 UI 看到 job、run、asset 三层状态和错误；总数不再随前 100 条截断；UI 与 API 使用同一个 `JobStats` 状态定义。
-- 子问题：`OBS-01`、`OBS-02`、`OBS-03`、`OBS-04`、`OBS-06`、`UI-05`、`UI-07`。
+- 子问题：`OBS-01`、`OBS-02`、`OBS-03`、`OBS-04`、`OBS-06`、`UI-05`、`UI-07`、`OBS-26`。
 - 结构性验证: 2026-10-19 · TaskLog 查询、事件 outbox、SSE 游标重放、队列 SQL 聚合、可确认/可恢复告警与 pending/failed 语义已形成同一条链路；队列页是日志与告警的统一承接面。
 - 关闭记录: 2026-10-19 · Evidence: `docs/plans/evidence/2026-10-19-observability/result.json`；子问题 `OBS-01`、`OBS-02`、`OBS-03`、`OBS-04` 均关闭，`UI-05` 已归入 ARC-06；1 万条素材列表与总览的批量查询基准见 `tests/test_asset_list_performance.py` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 1106 passed, 0 skipped
 
@@ -591,6 +591,7 @@
 - 与上游 502 的关系: 那 15 条是**另一个病**（配了但不通），单列在 `plans/2026-12-05-understand-executor-and-degradation-design.md` §9 的可选熔断阶段，不用本条勾选来冒充已修。
 - 验收标准: 两个必需槽位全空时请求理解 → `200` / 该素材 `understand_video` job 数 **= 0** / 步骤 `status="skipped"` 且 `skip_reason` 非空 / `understand_status="skipped"` 且 `error` 为空；只配 `video_understanding` 不配 `cover_classify` 仍 `SKIP` 且原因指向 `cover_classify`；`classify_enabled=false` 时同一状态改判 `RUN`；配好两槽位后同一请求真的跑起来；理解被跳过时 `breakdown` 也 `skipped` 且原因含 `blocked_by:understand_video`；跳过不占高级档预算；`executor=external` 无模型时仍 `EXTERNAL`；外派跑完 `model_call_attempt` 中 `understand_video` 行数不增加；回传行 `produced_by="external:<agent>"`、内部兜底 `internal:fallback`；拆解相关测试全绿且断言未修改；真实浏览器里「已跳过」为中性色、附原因与「去配置模型」入口，无红色告警、无 console/pageerror/5xx；NAS 上同一素材重复跑两次，`job_queue` / `media_asset` / `video_understanding` 净变化为零。
 - 修复方向: `app/services/understand_dispatch.py::decide()` 作为唯一判定（顺序固定 `off` → `external` → 缺模型 → `run`）；闸门只接在 `_queue_ready_steps`（全仓唯一 `ready → queued` 出口）；`pipeline_step.skip_reason` 落库并由 `_refresh_waiting_states` 向依赖传播；外派不在 `_queue_ready_steps` 发 job 而是标 `StepState.EXTERNAL`，由 `claim_lease` 抽取出的租约机制承接（拆解改为委托同一实现）；`app/api/agent_understanding.py` 提供料包/认领/回传/释放四条 HTTP 通道 + 签名 media，MCP 侧新增 5 个工具走 `understand` scope；前端 `Assets.vue` 用中性色表达跳过与外派，`Settings.vue` 新增与拆解**独立**的执行方开关（两条写路径，共用 PUT 会让改理解顺手改掉拆解）。
+- 配置侧进展（不改变本项状态，也不覆盖「上游 502」这个独立病因）: 2026-12-05 在 NAS 上给 `video_understanding` 配了备用模型 `13 gemini-4-hydrogen`（主仍是 `33 qwen3.8-max`），依据是它连过 5 次平台自己的 v3 视频探测（17.6s/26.5s/20.8s/30.9s/16.4s），而另外 9 个目录声称支持视频的候选全部失败（`kimi-k3` 400 服务繁忙、`mimo-v2.6-flash` 502 超时 127.5s、`gemini-4-carbon` 3 次错 1 次、`glm-5.3-flash` 404 `model_not_found` 等）。切换已用真实调用验证：把主模型指向稳定 404 的模型后，实跑得到 `used_role=fallback`、`used_model=gemini-4-hydrogen`、返回 `{"colors": ["红色","蓝色","绿色"], "text": "Z9E7"}`（三色顺序与画面 token 全对），`model_call_attempt` 留下 `primary error / fallback ok` 两组审计行。`model_access_setup_state()` -> `ready=True missing=[]`。**但这只是让失败时有人接手，并没有让上游不 120 秒超时**——主备走的是同一个聚合网关（provider 3），整条网关不可用时备用也救不了，那仍然要靠设计稿 §9 的熔断。NAS 上积压的 324 条 `understand_video` 与 207 条 `transcribe` 历史失败未清理。
 - 关闭记录: [evidence:EXEC-11] 本项保持未关闭，等 P7 NAS 验收。2026-12-05 · Evidence: 代码与测试已落地（P0–P6），NAS 侧真实数据验收未执行。`tests/test_understand_settings_api.py` 6 passed、`tests/test_agent_understanding.py` 17 passed、`tests/test_understand_handler_external.py` 2 passed、`tests/test_understand_dispatch.py` 10 passed；本机真实 Chromium 对素材详情页验收：`executor=off` → 步骤「已跳过 / 视频理解已在设置里关闭」、`no_assignment` → 「没有分配模型」+「去配置模型」链接（点击走 router 到 `#/models`，不整页刷新）、`external` → 「料包已备好，等外部 Agent 认领」，三态均为 `wf-step mute` 虚线中性色；`docs/plans/evidence/2026-12-05-understand-executor-ui/report.json` 18 项断言全过、`api_5xx=[]`、`page_errors=[]`、剩余 10 条 console error 与 UI-14 的 10 次头像 422 按条数对账（非本次改动） · Regression: `.venv/bin/python -m pytest -q` -> 1664 passed, 2 skipped；`npx vite build` 成功
 
 ## P1 · 认证与外部写入
@@ -937,6 +938,17 @@
 - 目标：默认转录模型提到 medium；部署契约（`.env.example`、compose 默认值）同步，避免镜像默认与配置默认不一致。
 - 验收：默认配置下术语命中率明显高于 base；文档写明质量/耗时取舍与 CPU 上限。
 - 关闭记录: 2026-11-03 · Evidence: `app/config.py` 默认 `whisper_model` 改为 `medium`（注释写明实测 3/12 → 11/12、47 s → 100 s）；`docker-compose.yml` 与 `.env.example` 同步；完整对比表见 `docs/plans/evidence/2026-11-03-model-capability-benchmark/report.md` 第一节，原始数据 `asr_terms.json`、`seq_asr2.json` · Regression: `pytest -q` -> 1222 passed, 3 skipped
+
+### [x] OBS-26 · 凭证解不开时同步记录里只有一句「拉取失败: 」，后面什么都没有
+
+- 严重级别: P2
+- 架构根因: ARC-06
+- 计划任务: T3.1
+- 证据: 2026-12-05 在 `SYNC-03` 的隔离实例验收里真踩到：`PLATFORM_DATA_DIR` 指到新目录时程序会**新生成**一把 `secret.key`，而库里凭证是用旧密钥加密的，于是 `app/core/crypto.py::decrypt_credential` 抛 `cryptography.exceptions.InvalidTag`。这个异常的 `str()` **是空字符串**，`app/services/sync_service.py:113` 把它拼成 `f"拉取失败: {exc}"`，落库得到的就是 `拉取失败: `——一句被截断的话。现象是：同步失败、能复现、库里也有记录，但**拿不到任何可行动的信息**，排查方向只能靠猜。
+- 影响: 这类失败看着像网络抖动（都是「同步失败」），实际是密钥对不上，两者的处理方式完全相反。缺了这句说明，用户会把「文件放回去就好」当成「上游挂了等一会儿」，然后反复重试、反复失败。这是典型的可观测性缺口：错误发生了、也记录了，但记录下来的东西不能指导任何动作。
+- 验收标准: 密钥对不上时错误文本必须非空、必须说清「是密钥问题不是网络问题」、必须指出**现在用的是哪把密钥**（来源 + 可人工对照的短指纹，且不可反推密钥本身）、必须给出唯一能修的动作；base64 损坏、密文过短、解密成功但非 JSON 三种情况也要各说各的；错误文本里**绝不能出现密钥本身**。
+- 修复方向: `decrypt_credential` 捕获 `InvalidTag` 换成可行动文本，新增 `CredentialDecryptError(RuntimeError)` 供上层区分「凭证问题/网络问题」，新增 `key_source_label()` 报告密钥来源与 sha256 前 8 位指纹；三种畸形密文各给独立文案。
+- 关闭记录: [evidence:OBS-26] 2026-12-05 · Evidence: 不是单测冒充验收——起独立 API 实例（`127.0.0.1:9322`）跑**同一份代码**，只把 `PLATFORM_DATA_DIR` 指向随机生成的错误密钥，然后走真实同步路径（`POST /api/subscriptions/10/sync`，解密发生在 `sync_service.py:107`）。实测落库 `sync_run` id=35：修复前 `error` 为 `拉取失败: `（空），修复后为 `拉取失败: 凭证解密失败：当前密钥和加密这条凭证时用的不是同一把（现用 /tmp/xsai-wrongkey-data/secret.key（指纹 6d3e24f7））。通常是数据目录被换过、或 secret.key 被重新生成。把原来的密钥文件放回去（或设 PLATFORM_CREDENTIAL_ENC_KEY 指向它）再重试；原密钥确实丢了就只能重新登录/重填一次凭证。`。`tests/test_crypto.py` 新增 4 条：错误非空且含「不是同一把」/`secret.key`/`PLATFORM_CREDENTIAL_ENC_KEY`、且断言**不含密钥本身**；站在 `sync_service` 拼串位置断言最终文本不会是空话；畸形密文各有各的话；指纹可对照不可反推。证据 `docs/plans/evidence/2026-12-05-credential-decrypt-error/README.md` · Regression: `.venv/bin/python -m pytest tests/test_crypto.py -q` -> 10 passed；全量 `.venv/bin/python -m pytest -q` -> 1710 passed, 2 skipped
 
 ### [x] CFG-26 · 拆解默认 90 秒超时会把「模型正在思考」判成失败
 
@@ -1565,6 +1577,17 @@
 - 验收标准: 图文帖入库必须是 `image` 且 `extra.download_url` 为空（不进下载队列）；判据不能只认 `aweme_type`（平台改枚举值就复发），必须是"有可用图 + 没有真正的视频流"；**已经误判的历史行必须能被全量自己纠回来**——改判后旧素材不能再谎报"已完成"，也不能继续把音频当视频播；反向改判（图文→视频）不得删掉任何已落盘文件。
 - 修复方向: `app/modules/douyin.py` 新增 `_has_video_stream`（`video.duration > 0` 或存在带 play_addr 的码率档才算有视频流——图文帖两样都没有）与 `_is_image_post`（要求至少一张图带 URL，响应里 `images: [{"url_list": []}]` 这种占位不算），`_aweme_to_item` 据此写 `content_type`、清空直链、封面取第一张图；`app/services/sync_service.py` 让全量刷新同时更新 `content_type` 与合并 `extra`（逐 key 合并而非整体覆盖，保住小红书 `xsec_token` 这类平台上下文），并在类型变化时新增 `_retire_misclassified_asset`（把 `done` 的旧素材退回 `pending`、清空文件名与错误，让它自动落进 `_backfill_downloads` 的缺口）。
 - 关闭记录: 2026-12-05 · Evidence: `tests/test_douyin_image_post.py` **10 passed**（撤回 `_is_image_post` 后 5 failed，证明测试抓得住）；`tests/test_sync_settings.py` 新增 4 条（全量刷新 `content_type`、`extra` 合并保住 `xsec_token`、作废假视频素材、反向改判不删文件）共 **17 passed**。真 Chromium 验收 `scripts/acceptance_image_post_reclassify.py` 在隔离实例上 **11 项全 PASS**（`docs/plans/evidence/2026-12-05-image-post-reclassify/report.json`，截图 `ip-01-scope-full.png`、`ip-02-assets-image-tab.png`）：开跑前该行确为「已完成的视频」（缺陷现场成立）→ 真实点击打开同步与全量 → 真实点「立即同步」跑全量（`updated=31`）→ 该行 `content_type` 变 `image`、`download_status` 不再是 `done`、`playable=false`，素材库「图文」筛选下能真实看到它。`console_errors=0 page_errors=0 api_5xx=0`（另有 7 条 `env_noise: demo_avatar_422`：隔离库 demo 账号头像指向假域名 `demo.example.com`，头像代理按 SSRF 策略如实回 422，属验收集自身数据噪音，已单列不混入缺陷判定）。· Regression: 全量 `.venv/bin/python -m pytest tests/ -q -p no:randomly` -> **1691 passed, 2 skipped**；`SYNC-03` 的 `scripts/acceptance_download_scope_toggle.py` 在本轮改动后重跑仍全 PASS，两个验收互不影响。· 范围边界（如实记录）：本次验收只覆盖隔离实例，NAS 生产库里同类误判的存量条数**没有统计、也没有主动回填**；下一条真实全量同步会自动纠正订阅名下的行（改判 + 作废），但磁盘上那些已经下成音频的文件**不会自动删除**（只作废不删文件），要清理得单独确认。
+
+### [x] UI-20 · 处理队列只有「全部重试」，没有「清除失败」：几百条失败任务会永远挂在列表上
+
+- 严重级别: P2
+- 架构根因: ARC-02
+- 计划任务: T2.3
+- 证据: 用户 2026-12-05 的原话：「那个失败的有没有一键清除」。核对后发现当时只有一个「全部重试」，且它被误标成危险色（`danger`）——方向正好反了：重试什么都不会消失，清除才会。NAS 实测积压 `understand_video` 324 条、`transcribe` 207 条失败任务（2026-12-05 11:43 读数），界面上没有任何办法把它们从队列里拿走；「全部重试」对上游 120 秒超时这类失败只会再造一批同样的失败。用户真正的诉求是「承认这一批不跑了，让它从眼前消失」，而这个动作当时不存在。
+- 影响: 队列页被历史失败永久占满，新失败挤在几百条旧账里，等于失去了「看队列知道现在出了什么事」的能力。更隐蔽的后果是它会诱导用户去点「全部重试」——对已经确定修不好的失败批量重试，只是把几百条失败变成几百条新失败，还会真打上游。
+- 验收标准: 能一键清掉全部失败任务，也能按类型清；清除**不可逆**，所以必须先报数（清多少条、分别是什么类型）再让用户确认，且确认框里点「取消」必须什么都不发生；清完之后失败数归零、默认列表里再也看不到它们，但**任务行必须留在库里、`error` 原文完整保留**（失败原因不能跟着消失）；清除必须连带收尾它驱动着的业务状态（`sync_run` 不停在「执行中」、`pipeline_step` 不停在「执行中」、卡在 `pending` 的下载素材不能一直显示下载中、挂在这些任务上的告警要 resolved）；排队中和已完成的任务一条都不能被误伤；已完成下载的素材不能被清理改坏。
+- 修复方向: 新增 `app/services/queue_cleanup.py`（`dismiss_failed()` / `counts_by_type()` / `_settle_business_state()`），状态新增 `dismissed`；**绝不物理删除任务行**——`pipeline_step.job_id`、`task_log.job_id`、`alert.job_id` 三个外键都是 `ON DELETE SET NULL`，删行会把追踪链一起抹掉；`dedup_key` 一并置空作卫生清理——**但真正让同一件事能重新投递进来的是状态改写**，不是这个置空：`queue.enqueue` 的去重查询只认 `status IN ('queued','running')`，`dismissed` 天然不在视野里（删除验证已确认：把状态改回 `error` 会让 5 条测试失败，只去掉 `dedup_key = None` 则一条都不失败）；`list_jobs` 默认排除 `dismissed`（否则用户清完发现任务还在，等于没清）；新增 `GET /api/pipeline/jobs/failed/preview` 与 `POST /api/pipeline/jobs/failed/cleanup`，`web/src/pages/Pipeline.vue` 加「清除失败（N）」按钮并复用既有确认弹窗；「全部重试」改回非危险色。
+- 关闭记录: [evidence:UI-20] 2026-12-05 · Evidence: 真 Chromium（1500×1100，真实鼠标点击）在隔离实例（`platform_accept` 库克隆自 dev，API `:9321`、独立 worker、vite `:5174`）上跑 `scripts/acceptance_queue_cleanup.py`，**29 项全 PASS**，`console_errors=0 page_errors=0 api_5xx=0`。关键数字全部来自后端读回：开跑前 `error=79`，预览接口 `total=79`、`by_type={下载素材:33, 抓取评论:16, 同步收藏:13, 视频理解:11, 语音转文字:2, AI 分析:2, 关键词采集:2}`；按钮文本 `清除失败（79）`；确认框正文 `将清除 79 条失败任务：下载素材 33 条、抓取评论 16 条、同步收藏 13 条、视频理解 11 条、语音转文字 2 条、AI 分析 2 条、关键词采集 2 条。清除后它们不再出现在队列里，也不会计入失败数；任务记录本身保留，失败原因仍可回查。`，确认按钮 `清除 79 条`；点「取消」后 `error` 仍为 79（一条没少）；点「清除」后 `error=0`、`dismissed=79`、默认列表 `default_statuses=["done"]`、界面徽标集合 `["已完成"]`、失败卡片显示 0；样本任务 id=144（`transcribe`）清后仍是 `200`、`status="dismissed"`、`error` 原文 `open() got an unexpected keyword argument 'metadata_errors'` **逐字未变**；连带收尾实际发生（提示语 `已清除 79 条失败任务；同时收尾了加工步骤 1 条、告警 1 条`）；27 条已完成素材在清理前后签名完全一致。证据 `platform-api/docs/plans/evidence/2026-12-05-queue-cleanup/report.json` + `qc-01-before.png`、`qc-02-clear-button.png`、`qc-03-confirm-dialog.png`、`qc-04-after-cleanup.png`。`tests/test_queue_cleanup.py` 12 条、`tests/test_pipeline_cleanup_routes.py` 3 条 · Regression: 全量 `.venv/bin/python -m pytest -q` -> 1710 passed, 2 skipped；`cd web && npm run typecheck` 通过；`.venv/bin/python scripts/generate_api_types.py --check` -> `API types are up to date`
 
 ## 模块覆盖矩阵（审查台账）
 
