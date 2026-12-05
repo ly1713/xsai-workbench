@@ -771,7 +771,7 @@ Expected: all passed。
 
 **Files:** `platform-api/app/domain/config.py`、`app/core/settings_registry.py`、`app/models.py`、`alembic/versions/0025_settings_registry.py`、`app/core/scheduler.py`、`app/services/auto_process.py`、`app/api/system.py`、`web/src/pages/Settings.vue`
 
-**Targets:** `CFG-01`、`CFG-02`、`CFG-04`、`CFG-09`、`CFG-15`、`CFG-18`、`CFG-19`、`CFG-20`、`CFG-21`、`CFG-22`、`CFG-23`、`CFG-24`、`CFG-25`、`CFG-26`、`CFG-27`、`CFG-28`、`CFG-29`、`CFG-30`、`CFG-31`、`CFG-32`、`OBS-07`、`OBS-08`
+**Targets:** `CFG-01`、`CFG-02`、`CFG-04`、`CFG-09`、`CFG-15`、`CFG-18`、`CFG-19`、`CFG-20`、`CFG-21`、`CFG-22`、`CFG-23`、`CFG-24`、`CFG-25`、`CFG-26`、`CFG-27`、`CFG-28`、`CFG-29`、`CFG-30`、`CFG-31`、`CFG-32`、`CFG-33`、`OBS-07`、`OBS-08`
 
 **关键失败测试：**
 ```python
@@ -970,7 +970,7 @@ def test_summary_counts_all_jobs_not_first_100(client, session):
 
 **Files:** `platform-api/web/src/router.ts`、`web/src/pages/Assets.vue`、`web/src/pages/ModelAccess.vue`、`web/src/components/*`、`vite.config.ts`
 
-**Targets:** `UI-06`、`UI-09`、`UI-10`、`UI-13`、`UI-15`、`UI-18`
+**Targets:** `UI-06`、`UI-09`、`UI-10`、`UI-13`、`UI-15`、`UI-18`、`UI-19`
 
 **关键命令：**
 ```bash
