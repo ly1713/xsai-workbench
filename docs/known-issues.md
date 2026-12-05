@@ -196,7 +196,7 @@
 - 影响: 素材库、总览、采集详情里所有已缓存封面的卡片都是破图 + 一串 500；同时把「图片代理可用」这条判断彻底污染——真正需要靠 500 发现的故障会淹没在这片噪声里。与本轮的视频理解改动无关，是顺手撞出来的存量缺陷。
 - 验收标准: 有封面缓存且缓存完好 → `200` + `image/*` + 原字节；缓存被投毒（HTML/SVG 伪装）→ 丢弃缓存回落到远端，不回传脚本；缓存只有元数据、data 文件缺失 → 有确定的业务码（回落远端）而不是 `UnboundLocalError` 的 500。第三条是**唯一**能触发 `except` 的形态，前两条走的是正常返回分支，写它们抓不到这个 bug。
 - 修复方向: `EgressContentTypeBlocked` 提到**模块级** import，与 `is_public_image_url` 同一行；`try` 内只留 `validate_image_bytes`。回归测试必须构造「`try` 内真抛异常」的输入，否则测试会一直绿着而缺陷还在。
-- 关闭记录: [evidence:SEC-15] 修复已提交 `bb34fcd`（分支 `feat/understand-executor`），**尚未合入 main，故不勾选**。2026-12-05 · Evidence: 先加的两条用例（正常缓存、投毒缓存）在修复前后都是绿的——正常缓存走正常返回分支，`except` 整段不执行；补上 `test_cover_proxy_survives_truncated_cache`（元数据在、`.bin` 不在 → `FileNotFoundError` 进 `except`）后，未修版本重现 `UnboundLocalError`，修复后 `tests/test_egress_ssrf.py` 20 passed。修复内容为把 `EgressContentTypeBlocked` 移到模块级 import，并在原地留注释说明为什么不能写在 `try` 里 · Regression: `.venv/bin/python -m pytest -q` -> 1664 passed, 2 skipped；`npx vite build` 成功；本机真实 Chromium 验收 `docs/plans/evidence/2026-12-05-understand-executor-ui/report.json` 的 `api_5xx` 由 4 条降为 0 条
+- 关闭记录: [evidence:SEC-15] 本项保持未关闭：修复 `bb34fcd` 已在本地 `platform-api/main`（`c17706d`），但尚未推送远端。按规则 3「已合入 main」在推送后即满足；本轮不替用户决定推送。2026-12-05 · Evidence: 先加的两条用例（正常缓存、投毒缓存）在修复前后都是绿的——正常缓存走正常返回分支，`except` 整段不执行；补上 `test_cover_proxy_survives_truncated_cache`（元数据在、`.bin` 不在 → `FileNotFoundError` 进 `except`）后，未修版本重现 `UnboundLocalError`，修复后 `tests/test_egress_ssrf.py` 20 passed。修复内容为把 `EgressContentTypeBlocked` 移到模块级 import，并在原地留注释说明为什么不能写在 `try` 里 · Regression: `.venv/bin/python -m pytest -q` -> 1664 passed, 2 skipped；`npx vite build` 成功；本机真实 Chromium 验收 `docs/plans/evidence/2026-12-05-understand-executor-ui/report.json` 的 `api_5xx` 由 4 条降为 0 条
 
 ### [x] ARC-07 · 前后端契约靠手写，死字段无法被发现
 
