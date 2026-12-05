@@ -872,7 +872,7 @@ def test_unsupported_source_type_returns_422(client, session, platform, source_t
 
 **Files:** `platform-api/app/api/subscriptions.py`、`app/api/accounts.py`、`app/api/model_access.py`、`web/src/api.ts`、`web/src/pages/FollowedCreators.vue`、`web/src/pages/Accounts.vue`、`web/src/pages/ModelAccess.vue`、`web/src/utils/time.ts`
 
-**Targets:** `CFG-09`、`CFG-11`、`CFG-12`、`CFG-13`、`CFG-14`、`SEC-05`、`UI-01`、`UI-02`、`UI-03`、`UI-04`、`UI-07`、`UI-08`、`UI-14`、`UI-16`、`UI-17`、`API-01`、`SYNC-02`
+**Targets:** `CFG-09`、`CFG-11`、`CFG-12`、`CFG-13`、`CFG-14`、`SEC-05`、`UI-01`、`UI-02`、`UI-03`、`UI-04`、`UI-07`、`UI-08`、`UI-14`、`UI-16`、`UI-17`、`API-01`、`SYNC-02`、`SYNC-03`、`SYNC-04`
 
 **关键失败测试：**
 ```python
