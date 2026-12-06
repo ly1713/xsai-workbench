@@ -80,7 +80,7 @@
 - 现状：`SystemSetting`、环境变量、订阅字段和前端表单各自读值；有些字段有 UI 没消费者；有些全局默认永远被非空默认值覆盖。
 - 目标：建立类型化配置注册表与平台能力注册表；每个配置有默认值、作用域、消费者、校验和 UI 映射；订阅级用可空覆盖，而不是用 `False` 冒充“继承”。
 - 验收：删除一个配置或新增一个开关时，契约测试能指出没有消费者的字段；所有 UI 控件都能在后端找到实际读取点。
-- 子问题：`SEC-03`、`CFG-01`、`CFG-02`、`CFG-03`、`CFG-04`、`CFG-05`、`CFG-06`、`CFG-07`、`CFG-08`、`CFG-09`、`CFG-10`、`CFG-15`、`CFG-16`、`CFG-17`、`CFG-18`、`CFG-19`、`CFG-20`、`CFG-21`、`CFG-22`、`CFG-23`、`CFG-24`、`CFG-25`、`CFG-26`、`CFG-27`、`CFG-28`、`CFG-29`、`CFG-31`、`CFG-32`、`CFG-33`、`CFG-34`、`OBS-07`、`OBS-08`、`SYNC-01`、`CRAWL-01`、`CRAWL-02`。
+- 子问题：`SEC-03`、`CFG-01`、`CFG-02`、`CFG-03`、`CFG-04`、`CFG-05`、`CFG-06`、`CFG-07`、`CFG-08`、`CFG-09`、`CFG-10`、`CFG-15`、`CFG-16`、`CFG-17`、`CFG-18`、`CFG-19`、`CFG-20`、`CFG-21`、`CFG-22`、`CFG-23`、`CFG-24`、`CFG-25`、`CFG-26`、`CFG-27`、`CFG-28`、`CFG-29`、`CFG-31`、`CFG-32`、`CFG-33`、`CFG-34`、`CFG-35`、`OBS-07`、`OBS-08`、`SYNC-01`、`CRAWL-01`、`CRAWL-02`。
 - 结构性验证: 2026-10-18 · 秘密配置退出普通 KV：`/api/system/settings` 拒绝旧 `llm_*` 写入；旧配置只由启动时一次性认领进加密 `AiProvider`，运行期 `AiProvider`/`ModelAssignment` 是唯一来源；诊断改用 `crypto.key_is_configured()` 并报告真实来源。
 - 关闭记录: 2026-10-18 · Evidence: `tests/test_llm_settings.py` 写入拒绝用例通过；`tests/test_legacy_llm_migration.py` 验证密钥加密、无明文残留、重复启动不写库、缺密钥/缺模型名可操作错误、不可读旧密文可替换；隔离 Chromium 验收见 `docs/plans/evidence/2026-10-18-llm-single-route/result.json` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 995 passed, 1 skipped（缺 `mcp`）
 
@@ -1027,6 +1027,17 @@
 - 修复方向: `OPTIONAL_WORK_TYPES` 覆盖全部槽位（`REQUIRED_WORK_TYPES` 为空），拆出 `AUTO_ASSIGN_WORK_TYPES`（只含仍值得自动填的 `text_analysis`/`cover_classify`）供登录/推荐使用；`ModelAssignment` 新增 `left_empty`（迁移 0039）持久化「留空」这个选择；`workflow_engine` 加 `_apply_model_slot_gate`，留空或未分配时标 `skipped`（原因码 `slot:<槽位>:left_empty|no_assignment`）且不建 job；`understand_dispatch` 增加 `left_empty` 原因码、`required_slots()` 只留 `video_understanding`；`_classify_category` 在判类留空时降级到通用模板。
 - 关闭记录: [evidence:CFG-34] 2026-12-06 · Evidence: 隔离实例（`PLATFORM_DATA_DIR=/tmp/acc-leave-empty/data`、独立 sqlite 库、`PLATFORM_SERVE_FRONTEND=false`、`127.0.0.1:9333`，启动日志 `Running stamp_revision -> 0039`）上走真实 HTTP：`GET /api/model-access/assignments` 四个槽位全是 `can_leave_empty=true, optional=true`；逐个 `PUT` 成 `{"primary_model_id":null,"fallback_model_id":null}`（4 次全 200）后 `setup_state` 读回 `stage=ready_with_skips`、`title=已配置，所有加工步骤都留空`、`missing_work_types=[]`、`skipped_work_types=["text_analysis","cover_classify","video_understanding"]`、`left_empty_work_types` 四项齐全。真实素材（`asset_id=1`，带转录）跑流水线：`POST /api/assets/1/analyze` → 200（`job_id=null`），`GET /api/pipeline/assets/1` 读回 `analyze: status=skipped, skip_reason="slot:text_analysis:left_empty", error="", job_id=null`，同 run 的 `transcribe` 仍 `done`（本地转录不依赖模型，没有被误伤）；`POST /api/assets/1/breakdown` 后 `understand_video: status=skipped, skip_reason="left_empty"`，全库 `GET /api/pipeline/jobs?status=error` 返回 **0 条**——留空没有制造任何失败任务。新增 `tests/test_leave_empty_slots.py` 8 条把三种错误实现逐个钉死（留空仍入队→失败、留空卡在「等待前置」、留空拖垮不依赖它的步骤），其中 `test_left_empty_does_not_hide_a_broken_assignment` 证明配了坏模型仍会照常入队并暴露失败。迁移 0039 在空库与带存量行的库上都验过（存量行补到 `left_empty=0`）。· Regression: `cd platform-api && .venv/bin/python -m pytest tests/ -q` -> **1722 passed, 2 skipped**（基线 1691）；`cd web && bun run typecheck` 通过；`bun run api:check` -> `API types are up to date`；`bun run build` 成功。
 
+### [x] CFG-35 · 「全部留空」判据要求四个槽位都有留空记录：只点过三个的人仍被催「分配工作模型」
+
+- 严重级别: P1
+- 架构根因: ARC-03
+- 计划任务: T2.1
+- 证据: 2026-12-06 在 **NAS 生产库**上验 CFG-34 时抓到。把三个槽位都设成留空后，`setup_state` 读回 `stage=no_assignment`、`title=分配工作模型`，而 `left_empty_work_types` 三个槽位齐全——也就是说系统一边承认「你留空了三个」，一边继续催他去分配。根因是 `everything_left_empty = all(is_left_empty(db, work) for work in WORK_TYPES)` 要求**每**个槽位都有 `model_assignment` 行且 `left_empty=True`；而 NAS 库里 `model_assignment` 只有 3 行（`text_analysis`/`cover_classify`/`video_understanding`），`prefilter` 从来没被碰过、压根没有那一行。这是最常见的真实情况，不是边角——用户只会在界面上对看得懂的那几步表态，不会去点一个他从没用过的槽位。
+- 影响: 用户明确说了「所有模型都留空」，页面却一直停在「分配工作模型」并把状态算成未配置，等于把他的决定当成没做。CFG-34 修的「留空不要被当成失败」在真实库上因此只兑现了一半。
+- 验收标准: 没有任何槽位配模型、且至少有一个槽位被主动留空时，状态必须是 `ready_with_skips`「已配置，所有加工步骤都留空」；刚装好、一行都没有的新用户不能被误判成全留空而跳过引导。
+- 修复方向: 判据改为 `any(is_left_empty(...))` ＋ `not assigned_work`；保留「至少一个留空标记」是因为零行必须落到引导分支。新增两条反向回归测试分别锁住两个方向。
+- 关闭记录: [evidence:CFG-35] 2026-12-06 · Evidence: NAS 生产库（真实存量：`platform_account 2 / content_item 9873 / media_asset 9737 / job_queue 2410 / ai_model 44`）上以事务内改值 + 回滚的方式验证，生产数据一字未动（回滚后 `cover_classify` 仍是 `44/32 left_empty=False`）：修复前 `stage=no_assignment`、`title=分配工作模型`；修复后同一场景 `stage=ready_with_skips`、`title=已配置，所有加工步骤都留空`、`missing_work_types=[]`。`decide()` 对真实素材给出 `skip reason=left_empty slot=video_understanding`，`setup_hint` 为「视频理解已留空，这一步不运行（去「模型接入」分配就会跑）」。反向守卫 `test_fresh_install_with_no_rows_is_not_mistaken_for_all_left_empty` 证明零行新装仍落 `no_provider` 引导分支。· Regression: `cd platform-api && .venv/bin/python -m pytest tests/ -q` -> **1724 passed, 2 skipped**；`tests/test_model_access_api.py` 31 passed（含本轮两条新用例）。
+
 ### [x] CFG-33 · 「视频理解」留空被当成漏配：能不能留空取决于执行方，执行方是「平台自己跑」时界面根本不给留空选项
 
 - 严重级别: P1
@@ -1661,7 +1672,7 @@
 >
 > 2026-12-05 更新：全量回归基线升至 `1665 passed, 2 skipped`（`cd platform-api && .venv/bin/python -m pytest tests/ -q`）。本轮新增 `UI-19`、`CFG-33` 两条已关闭条目，回归明细见各自关闭记录。
 
-> 2026-12-06 更新：全量回归基线升至 `1722 passed, 2 skipped`（`cd platform-api && .venv/bin/python -m pytest tests/ -q`）。本轮新增 `CFG-34` 一条已关闭条目（四个模型槽位全部可留空，留空=跳过而非失败任务），回归明细见该条关闭记录。
+> 2026-12-06 更新：全量回归基线升至 `1724 passed, 2 skipped`（`cd platform-api && .venv/bin/python -m pytest tests/ -q`）。本轮新增 `CFG-34`、`CFG-35` 两条已关闭条目（四个模型槽位全部可留空，留空=跳过而非失败任务；只点过部分槽位也不再催配置），回归明细见各自关闭记录。
 
 - `cd platform-api && uv run pytest tests/ -q -rs --disable-warnings`：`863 passed, 1 skipped`；跳过原因见 `OPS-07`。
 - `cd platform-api/web && npm run build`：通过；`index-BQ1DxYtA.js` 2,101.71 kB，见 `UI-06`。
