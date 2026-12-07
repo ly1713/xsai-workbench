@@ -605,8 +605,25 @@
   4. 任务从「卡死」走到「彻底失败」时 `job_stale` 告警永不关闭，NAS 上 16 条全部指向已 `error` 的任务；闸门在 `_settle` 第二轮才判跳过时素材列不同步，素材 4027 步骤 `skipped/left_empty` 而素材仍是 `error`（相差 96 毫秒）。
 - 影响: 单条长视频能让整台 NAS 的 worker 永久崩溃循环，采集与所有后期加工一起停摆；后台每 30 分钟自动重试，用户无法从界面看出「它永远不会成功」。
 - 修复方向: 模型加载改双检锁；解码改 8MB 分块流式读入并就地转 float32；`reset_stale_running` 回收前按 `fail()` 同一判据结算（额度用完判 `error`、收尾领域状态、发失败告警）；新增 `alerts.resolve_job_stale` 只收卡死告警、保留同任务的 `job_failed`；`_mark_skipped` 一并投影素材状态列。
-- 关闭记录: [evidence:EXEC-12] 2026-12-08 · v1.0.28。修复前现场：worker 重启 37 次、内存 5.85–6.14GB anon-rss、swap 用尽。修复后现场：停掉 6 条跑挂的转录与 66 条闸门上线前的假故障（「视频理解没有配置可用模型」61 条 +「前置未完成」5 条，用 `dismiss_failed` 清除，连带收尾 66 条步骤与 66 条告警），16 条僵尸 `job_stale` 按「任务已 `error`」条件关闭，worker 稳定在 3.5GB、无新增重启，采集侧 1036 sync / 505 download / 394 fetch_comments 全部 `done`。
+- 关闭记录: [evidence:EXEC-12] 2026-12-08 · v1.0.28。修复前现场：worker 重启 37 次、内存 5.85–6.14GB anon-rss、swap 用尽。修复后现场：停掉 6 条跑挂的转录与 66 条闸门上线前的假故障（「视频理解没有配置可用模型」61 条 +「前置未完成」5 条，用 `dismiss_failed` 清除，连带收尾 66 条步骤与 66 条告警），16 条僵尸 `job_stale` 按「任务已 `error`」条件关闭，采集侧 1036 sync / 505 download / 394 fetch_comments 全部 `done`。
   测试：新增 `tests/test_queue_stale_budget.py`（7 条）与 `tests/test_workflow_engine.py::test_skipped_understand_projects_to_asset_status`，以及 `tests/test_transcription_decode.py::test_decode_audio_streams_instead_of_buffering`（用 `CountingPipe` 断言 `read()` 分块次数）；三条新用例均先在旧实现上跑红（分别红在 `只读了 0 次`、`'error' == 'skipped'`、`5 failed`）再改绿。 · Regression: `.venv/bin/python -m pytest -q` -> 1745 passed, 2 skipped。
+- **更正（同日）**: 上面这条关闭记录**过早**。v1.0.28 部署后实测仍然 OOM：dmesg 在 `02:45:24`、`02:46:38`（CST）两次各杀掉一个 `anon-rss 6.10/6.13GB` 的 python 进程，`RestartCount` 升到 2。当时记为「稳定在 3.5GB」是采样落在两个任务之间的谷底，**不成立**。真正的根因见 EXEC-13。
+
+### [x] EXEC-13 · 转录内存与视频时长成正比：110 分钟视频单任务就要 1.26GB，v1.0.28 仍未修好
+
+- 严重级别: P0
+- 架构根因: ARC-02
+- 证据: 2026-12-08 NAS 生产实测。v1.0.28（含模型双检锁 + 流式解码）部署后**仍然 OOM**：dmesg 在 `02:45:24`、`02:46:38`（CST）两次各杀掉一个 `anon-rss 6.10GB / 6.13GB` 的 python 进程，`RestartCount` 升到 2。EXEC-12 里「稳定在 3.5GB」的记录是采样撞上两个任务之间的谷底，不成立。
+  实测账目（110 分钟视频，`duration=6576s`）：
+  1. `faster_whisper/transcribe.py:464` 的 `features = [feature_extractor(chunk) for chunk in audio_chunks]` 把**整段**音频的全部 mel 特征算完并存成 list；
+  2. 同函数上方 `collect_chunks(audio, clip_timestamps)` 把整段切成块列表，是又一份完整拷贝；
+  3. 于是单任务驻留 = 音频 422MB + 分块 422MB + 特征 ~420MB ≈ **1.26GB，与视频时长严格成正比**；
+  4. 再叠加 2 个并发槽（`worker_concurrency=2`）同时推理，两份中间态 + 模型权重，8GB 机器必然被内核杀掉。
+  实测：`_decode_audio` 单独跑 110 分钟音频，峰值 233MB（949s 版本）／解码增量 161MB（6576s 版本，修掉除法副本后）。**瓶颈不在解码，在库内部按整段处理。**
+- 影响: 任何超过约 1 小时的视频都会把 worker 打进 OOM，而这类长视频正是用户最想转录的内容；worker 崩溃期间采集与全部后期加工一起停摆。
+- 修复方向: 由调用方按窗口切开转录（`_run_model` 按 `transcribe_window_seconds` 切片，`_run_window` 逐窗口送入并把时间戳平移回全局坐标，窗口间留重叠区并在合并时丢弃重复段），使库内部那三份只与窗口长度相关、与视频总长脱钩；解码的 `/32768.0` 改为 `np.divide(..., out=audio)` 原地归一，省掉又一份 422MB；新增 `transcribe_parallel` 信号量把推理串行化（8 核上两个 medium 互相拖慢，串行既省内存也更快）。
+- 关闭记录: [evidence:EXEC-13] 2026-12-08 · NAS 真机实测：110 分钟视频（`duration=6576s`、401MB 音频）在新代码下，解码后进程峰值 1719MB（其中模型 1558MB，**解码增量仅 161MB**，修复前为 1.27GB）；窗口化转录运行中进程稳定在 1.13GB，cgroup 峰值 1.54GB（修复前同负载 6.10GB 被杀）。新增 `tests/test_transcription_decode.py::test_long_audio_is_transcribed_in_windows` 与 `::test_window_boundary_drops_overlap_duplicates`，前者在旧实现上跑红于「只调用了 1 次，说明没有分窗口」再改绿。 · Regression: 全量 `1747 passed, 2 skipped`。
+- 遗留: 窗口化会削弱窗口边界的上下文（已用 5 秒重叠补偿）；`transcribe_window_seconds` 默认 300 秒，可用环境变量调整。
 
 ## P1 · 认证与外部写入
 
