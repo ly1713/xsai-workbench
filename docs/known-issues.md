@@ -594,6 +594,20 @@
 - 配置侧进展（不改变本项状态，也不覆盖「上游 502」这个独立病因）: 2026-12-05 在 NAS 上给 `video_understanding` 配了备用模型 `13 gemini-4-hydrogen`（主仍是 `33 qwen3.8-max`），依据是它连过 5 次平台自己的 v3 视频探测（17.6s/26.5s/20.8s/30.9s/16.4s），而另外 9 个目录声称支持视频的候选全部失败（`kimi-k3` 400 服务繁忙、`mimo-v2.6-flash` 502 超时 127.5s、`gemini-4-carbon` 3 次错 1 次、`glm-5.3-flash` 404 `model_not_found` 等）。切换已用真实调用验证：把主模型指向稳定 404 的模型后，实跑得到 `used_role=fallback`、`used_model=gemini-4-hydrogen`、返回 `{"colors": ["红色","蓝色","绿色"], "text": "Z9E7"}`（三色顺序与画面 token 全对），`model_call_attempt` 留下 `primary error / fallback ok` 两组审计行。`model_access_setup_state()` -> `ready=True missing=[]`。**但这只是让失败时有人接手，并没有让上游不 120 秒超时**——主备走的是同一个聚合网关（provider 3），整条网关不可用时备用也救不了，那仍然要靠设计稿 §9 的熔断。NAS 上积压的 324 条 `understand_video` 与 207 条 `transcribe` 历史失败未清理。
 - 关闭记录: [evidence:EXEC-11] 本项保持未关闭，等 P7 NAS 验收。2026-12-05 · Evidence: 代码与测试已落地（P0–P6），NAS 侧真实数据验收未执行。`tests/test_understand_settings_api.py` 6 passed、`tests/test_agent_understanding.py` 17 passed、`tests/test_understand_handler_external.py` 2 passed、`tests/test_understand_dispatch.py` 10 passed；本机真实 Chromium 对素材详情页验收：`executor=off` → 步骤「已跳过 / 视频理解已在设置里关闭」、`no_assignment` → 「没有分配模型」+「去配置模型」链接（点击走 router 到 `#/models`，不整页刷新）、`external` → 「料包已备好，等外部 Agent 认领」，三态均为 `wf-step mute` 虚线中性色；`docs/plans/evidence/2026-12-05-understand-executor-ui/report.json` 18 项断言全过、`api_5xx=[]`、`page_errors=[]`、剩余 10 条 console error 与 UI-14 的 10 次头像 422 按条数对账（非本次改动） · Regression: `.venv/bin/python -m pytest -q` -> 1664 passed, 2 skipped；`npx vite build` 成功
 
+### [x] EXEC-12 · 被 OOM 打断的任务无限回收：重试上限形同虚设，worker 陷入崩溃循环
+
+- 严重级别: P0
+- 架构根因: ARC-02
+- 证据: 2026-12-07/08 NAS 生产实测。worker 每 60~70 秒被内核 OOM 杀掉，`RestartCount=37`；一个 110 分钟视频的转录任务 `attempts=82`（`max_attempts=3`），另有 71/71/47/10 三条。dmesg 的 memcg 路径指向的就是 worker 容器，整机 8GB、swap 4GB 全部吃满。四个缺陷叠加：
+  1. `transcription._load_model` 没有锁，多并发槽同时看到 `_model is None`，各加载一份 medium 权重（约 1.5GB）。日志实锤：`17:17:52.540` 与 `17:17:52.545` 两行「加载 whisper 模型 medium」。
+  2. `transcription._decode_audio` 用 `subprocess.run(capture_output=True)` 把 211MB s16le 全收下，再 `astype(float32)` 出 422MB，峰值 633MB/任务；两槽并发 1.3GB。
+  3. `queue.reset_stale_running` 把心跳过期的 `running` 一律改回 `queued`，**不看 `attempts`**——回收一次就白送一次重试，形成「OOM → 心跳停 → 回收 → 再 OOM」死循环。
+  4. 任务从「卡死」走到「彻底失败」时 `job_stale` 告警永不关闭，NAS 上 16 条全部指向已 `error` 的任务；闸门在 `_settle` 第二轮才判跳过时素材列不同步，素材 4027 步骤 `skipped/left_empty` 而素材仍是 `error`（相差 96 毫秒）。
+- 影响: 单条长视频能让整台 NAS 的 worker 永久崩溃循环，采集与所有后期加工一起停摆；后台每 30 分钟自动重试，用户无法从界面看出「它永远不会成功」。
+- 修复方向: 模型加载改双检锁；解码改 8MB 分块流式读入并就地转 float32；`reset_stale_running` 回收前按 `fail()` 同一判据结算（额度用完判 `error`、收尾领域状态、发失败告警）；新增 `alerts.resolve_job_stale` 只收卡死告警、保留同任务的 `job_failed`；`_mark_skipped` 一并投影素材状态列。
+- 关闭记录: [evidence:EXEC-12] 2026-12-08 · v1.0.28。修复前现场：worker 重启 37 次、内存 5.85–6.14GB anon-rss、swap 用尽。修复后现场：停掉 6 条跑挂的转录与 66 条闸门上线前的假故障（「视频理解没有配置可用模型」61 条 +「前置未完成」5 条，用 `dismiss_failed` 清除，连带收尾 66 条步骤与 66 条告警），16 条僵尸 `job_stale` 按「任务已 `error`」条件关闭，worker 稳定在 3.5GB、无新增重启，采集侧 1036 sync / 505 download / 394 fetch_comments 全部 `done`。
+  测试：新增 `tests/test_queue_stale_budget.py`（7 条）与 `tests/test_workflow_engine.py::test_skipped_understand_projects_to_asset_status`，以及 `tests/test_transcription_decode.py::test_decode_audio_streams_instead_of_buffering`（用 `CountingPipe` 断言 `read()` 分块次数）；三条新用例均先在旧实现上跑红（分别红在 `只读了 0 次`、`'error' == 'skipped'`、`5 failed`）再改绿。 · Regression: `.venv/bin/python -m pytest -q` -> 1745 passed, 2 skipped。
+
 ## P1 · 认证与外部写入
 
 ### [x] SEC-04 · 退出登录和修改密码没有撤销服务端 token
