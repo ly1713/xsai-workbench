@@ -622,7 +622,12 @@
   实测：`_decode_audio` 单独跑 110 分钟音频，峰值 233MB（949s 版本）／解码增量 161MB（6576s 版本，修掉除法副本后）。**瓶颈不在解码，在库内部按整段处理。**
 - 影响: 任何超过约 1 小时的视频都会把 worker 打进 OOM，而这类长视频正是用户最想转录的内容；worker 崩溃期间采集与全部后期加工一起停摆。
 - 修复方向: 由调用方按窗口切开转录（`_run_model` 按 `transcribe_window_seconds` 切片，`_run_window` 逐窗口送入并把时间戳平移回全局坐标，窗口间留重叠区并在合并时丢弃重复段），使库内部那三份只与窗口长度相关、与视频总长脱钩；解码的 `/32768.0` 改为 `np.divide(..., out=audio)` 原地归一，省掉又一份 422MB；新增 `transcribe_parallel` 信号量把推理串行化（8 核上两个 medium 互相拖慢，串行既省内存也更快）。
-- 关闭记录: [evidence:EXEC-13] 2026-12-08 · NAS 真机实测：110 分钟视频（`duration=6576s`、401MB 音频）在新代码下，解码后进程峰值 1719MB（其中模型 1558MB，**解码增量仅 161MB**，修复前为 1.27GB）；窗口化转录运行中进程稳定在 1.13GB，cgroup 峰值 1.54GB（修复前同负载 6.10GB 被杀）。新增 `tests/test_transcription_decode.py::test_long_audio_is_transcribed_in_windows` 与 `::test_window_boundary_drops_overlap_duplicates`，前者在旧实现上跑红于「只调用了 1 次，说明没有分窗口」再改绿。 · Regression: 全量 `1747 passed, 2 skipped`。
+- 关闭记录: [evidence:EXEC-13] 2026-12-08 · v1.0.29 已发版并在 NAS 上验收。
+  **发版前真机实测**：110 分钟视频（`duration=6576s`、401MB 音频）解码后进程峰值 1719MB（其中模型 1558MB，**解码增量仅 161MB**，修复前 1.27GB）；窗口化转录运行中进程稳定在 1.13GB，cgroup 峰值 1.54GB（修复前同负载 6.10GB 被杀）。16 分钟视频完整跑通：334 段、4524 字、时间戳单调、覆盖 0→948.6s（音频 949s）、无重复无丢尾、语种 zh。
+  **发版后生产验收**（`docker compose` 升级，`app_version=v1.0.29`、`git_commit=e57edc7`、`db_in_sync=true`）：恢复 4 个 110 分钟长视频，2 个并发跑满 20 分钟，cgroup 峰值**钉在 2.915GB 不再攀升**（current 在 2.5–2.8GB 循环，处理完窗口即释放），`oom_kill=0`、`RestartCount=0`、dmesg 无新增 `Killed process`（仍是升级前那 3 条）。worker 日志证实设计生效：模型只加载 1 次（`20:23:53` 单行）、按 `05:00.000`/`05:05.000` 窗口处理、语种只在首窗口检测（`20:27:35` 一次）。
+  另外修掉一处配置漂移：NAS `.env` 的 `PLATFORM_VERSION`/`PLATFORM_UPDATER_VERSION` 停在 `v1.0.27` 而实际跑 v1.0.28（网页一键升级后 updater 未 pin 回写），本次一并钉到 `v1.0.29`，否则 `up -d` 会降级回会 OOM 的旧版。
+  新增 `tests/test_transcription_decode.py::test_long_audio_is_transcribed_in_windows`、`::test_window_boundary_drops_overlap_duplicates`、`::test_window_takes_leading_context_but_does_not_duplicate`、`::test_language_detected_once_then_reused`、`::test_explicit_language_is_not_overridden`；前两条分别在旧实现上跑红于「只调用了 1 次，说明没有分窗口」与「每个窗口都重新检测语种（`[None, None, None, None, None]`）」再改绿。 · Regression: 全量 `1750 passed, 2 skipped`。
+- 遗留: MCP 边车容器仍跑 `v1.0.25`（比主版本落后 4 个版本），不在本次范围，需单独确认是否应该一起升级。
 - 遗留: 窗口化会削弱窗口边界的上下文（已用 5 秒重叠补偿）；`transcribe_window_seconds` 默认 300 秒，可用环境变量调整。
 
 ## P1 · 认证与外部写入
