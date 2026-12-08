@@ -647,10 +647,13 @@
   - 顺带修掉一个让 CLI 直接崩的连带问题：`app/updater/__init__.py` 在导入期就 `from app.updater.service import app`，连带执行 `app.config.Settings()`；在部署目录里跑时 pydantic 把 `.env` 的 `PLATFORM_VERSION` 当未知字段抛 `ValidationError`，一个「写一行版本号」的工具被整条服务端配置链拖死。改为惰性导入，并把版本白名单正则抽到零依赖的 `app/core/version_re.py`。
 - **真机验收**（NAS，v1.0.30 → v1.0.31）:
   - 修复前，在正在跑的边车容器里调 `_updater_image_available("v1.0.30")` → `False` + 日志「没有配套边车镜像」，`_do_pin` 返回 `{'ok': True, 'updater_pinned': False}`。
-  - 补上 `--profile` 后，**同一个容器**返回 `True`，`_do_pin` 返回 `{'ok': True, 'updater_pinned': True}`，`.env` 从 `PLATFORM_UPDATER_VERSION=v1.0.29` 变为 `v1.0.30`。两个键都在位。
-  - 五个容器全部 `v1.0.30`：api / worker / updater（主栈）+ MCP 边车（独立 compose 栈，从 `v1.0.25` 连升 5 个版本）。
-  - MCP 公网端点 `https://mcp.xsai5.xyz/healthz` → 200，隧道 `xingsuan-mcp-tunnel.service` `active`，容器内 `/api/system/version` 报 `v1.0.30`。
-  - 采集链路回归：抖音/B 站账号均 `active`「在线」，升级后 `sync` 任务照常跑完。
+  - 补上 `--profile` 后**同一个容器**返回 `True`，`_do_pin` 返回 `{'ok': True, 'updater_pinned': True}`，`.env` 从 `PLATFORM_UPDATER_VERSION=v1.0.29` 变为 `v1.0.30`。两个键都在位。
+  - **注意：上面这一步是 `docker cp` 把改好的 `service.py` 塞进运行中容器做的，属于验证手段，不是部署。** 真正的验收是下面 v1.0.31 这一段——完全不碰容器内文件，只跑镜像自带的代码。
+  - v1.0.31 走真实升级路径（`PLATFORM_VERSION=v1.0.31 PLATFORM_UPDATER_VERSION=v1.0.31 docker compose --profile updater pull` + `up -d`），**镜像自带**的探测结果：`_updater_image_available("v1.0.31")` → `True`、`("v1.0.30")` → `True`、`("v9.9.9")` → `False`（不存在的版本正确返回假，说明不是恒真）；`_do_pin("v1.0.31")` → `{'ok': True, 'updater_pinned': True}`，`.env` 两个键都写成了 `v1.0.31`。手工塞进容器的 `/tmp/service_fixed.py` 已删除。
+  - 主栈三个容器全部 `v1.0.31`：api / worker / updater；`/api/system/version` → `v1.0.31`、`git_commit=adc380c`、`db_in_sync=true`。
+  - MCP 独立栈同步升到 `v1.0.31`（从 `v1.0.25` 连升 6 个版本）。跨版本功能面实测：49 个工具、3 个资源**全部能真读出内容**（1134／399／402 字符，不是空串）、局域网直连与公网 `https://mcp.xsai5.xyz` 双路都通、无效 Key 正确 401。证据见 `docs/plans/evidence/2026-12-09-mcp-cross-version-acceptance/`。
+  - 采集链路回归：抖音/B 站账号均 `active`「在线」，升级后 `sync` 任务照常跑完；近 24h 165 sync / 26 fetch_comments / 21 download / 8 transcribe 全部 `done`，近 7 天失败与死信 0 条。
+  - 内存回归：2 个 110 分钟转录并发，worker cgroup 峰值 2.84GB、`oom_kill=0`、`RestartCount=0`，dmesg 无新增 OOM（最近两条仍是 12-08 02:45/02:46，早于 v1.0.29 修复）。升级前把这两个任务按 `queued`+`run_after=now()` 冻结（`attempts` 退回，不烧重试额度），升级后 7 分钟内自动恢复 `running`，没有留 30 分钟死窗。
 - **测试**: 新增 11 条（`test_updater_version_pin.py` 6 条、`test_updater_sidecar.py` 4 条、`test_deployment_contract.py` 1 条）。四条关键断言都用**定向变异**验证过确实能抓住原 bug：去掉探测的 `PLATFORM_UPDATER_VERSION` 覆盖 → 红；去掉 pin 里的 updater 写入 → 红；把 `__init__` 改回即时导入 → 红；去掉 `--profile updater` → 红。· Regression: 全量 `1760 passed, 2 skipped`。
 - **为什么这个 case 值得记**: 三个缺陷里有**两个**只有真机能发现。单测里 `_compose` 是 monkeypatch 的假对象，「参数传对了但命令语义不对」（profile 不展开）根本看不出来；而缺陷 2 之所以连续六次没修，是因为每次都是「手工补钉好了，问题暂时消失」，症状被治好了，根因一直挂着。**手工绕过不能算修复。**
 
@@ -791,6 +794,31 @@
 - 关闭记录: 2026-10-20 · Evidence: `app/services/storage_lifecycle.py::_root_references()` 在目标是有效默认根时，把 `PlatformAccount.storage_root_id IS NULL`、继承这些账号且自身为 `NULL` 的 `Subscription`、以及 `MediaAsset.storage_root_id IS NULL` 一并计入；非默认根保持原显式统计。`tests/test_storage_lifecycle.py` 20 passed，其中 `test_default_root_is_protected_by_implicit_legacy_references` 验证历史素材阻止删除，`test_account_inheriting_default_root_blocks_deletion_even_without_assets` 验证只有继承账号也返回 `409` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 1106 passed, 0 skipped
 
 ## P2 · 观测、前端与运维
+
+### [ ] INGEST-01 · 归档导入脚本会把「只有 SRT 没有全文」的素材标成已转录却不落转写行
+
+- 严重级别: P2
+- 架构根因: ARC-05
+- 证据: `platform-api/scripts/import_douyin_archive.py:315` 的状态判定是
+  `transcribe_status="done" if (full_txt or srt.is_file()) else "pending"`，但紧接着
+  `:321` 写 `Transcript` 行的条件是 `if full_txt:`。两者判据不同：当某个素材目录
+  **有 `.字幕.srt` 但没有 `.全文.txt`** 时，素材会被标成 `transcribe_status='done'`，
+  却**没有任何 transcript 行**。
+- 影响: 这类素材之后调用 `analyze` / `understand` 一律报「素材尚无转录文本，无法分析」
+  （`app/workers/handlers.py:441`），而界面上显示「已转录」，用户看不出为什么加工不动。
+  更麻烦的是重跑导入脚本也修不好——`aweme_id in existing` 会直接 `skipped` 掉，
+  状态永远停在那个中间态。
+- **当前未触发**：2026-12-09 在 NAS 上核过，9266 个 archive 素材里
+  `transcribe_status='done'` 的 7165 个**全部**有 transcript 行，孤儿 0 条。
+  现存 2099 个 `pending` 都是真没全文也没字幕的。所以这是个**潜伏缺陷**，
+  只是现有数据恰好没走到那条分支上（全文和字幕一直是成对出现的）。
+- 修复方向: 把写行条件放宽到与状态判据一致——`if full_txt or srt.is_file():`。
+  `_srt_segments` 本来就支持「只有 srt」的情况（返回 `(segs, srt_full)`），
+  而 `text = full_txt or srt_full` 此时会取到 srt 拼出的正文，不需要改解析逻辑。
+  关键是让「状态判据」和「实体写入判据」成为同一个表达式，别再各写一遍。
+- 验收标准: 构造一个「有 srt、无 txt」的目录跑导入，断言 `transcribe_status='done'`
+  时必须存在 transcript 行且 `full_text` 非空；再加一条不变式测试——导入后不存在
+  `transcribe_status IN ('done','transcribing')` 且无 transcript 行的素材。
 
 ### [x] OBS-01 · TaskLog 与 SSE 基本是 write-only
 
