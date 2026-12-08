@@ -625,10 +625,34 @@
 - 关闭记录: [evidence:EXEC-13] 2026-12-08 · v1.0.29 已发版并在 NAS 上验收。
   **发版前真机实测**：110 分钟视频（`duration=6576s`、401MB 音频）解码后进程峰值 1719MB（其中模型 1558MB，**解码增量仅 161MB**，修复前 1.27GB）；窗口化转录运行中进程稳定在 1.13GB，cgroup 峰值 1.54GB（修复前同负载 6.10GB 被杀）。16 分钟视频完整跑通：334 段、4524 字、时间戳单调、覆盖 0→948.6s（音频 949s）、无重复无丢尾、语种 zh。
   **发版后生产验收**（`docker compose` 升级，`app_version=v1.0.29`、`git_commit=e57edc7`、`db_in_sync=true`）：恢复 4 个 110 分钟长视频，2 个并发跑满 20 分钟，cgroup 峰值**钉在 2.915GB 不再攀升**（current 在 2.5–2.8GB 循环，处理完窗口即释放），`oom_kill=0`、`RestartCount=0`、dmesg 无新增 `Killed process`（仍是升级前那 3 条）。worker 日志证实设计生效：模型只加载 1 次（`20:23:53` 单行）、按 `05:00.000`/`05:05.000` 窗口处理、语种只在首窗口检测（`20:27:35` 一次）。
-  另外修掉一处配置漂移：NAS `.env` 的 `PLATFORM_VERSION`/`PLATFORM_UPDATER_VERSION` 停在 `v1.0.27` 而实际跑 v1.0.28（网页一键升级后 updater 未 pin 回写），本次一并钉到 `v1.0.29`，否则 `up -d` 会降级回会 OOM 的旧版。
+  另外修掉一处配置漂移：NAS `.env` 的 `PLATFORM_VERSION`/`PLATFORM_UPDATER_VERSION` 停在 `v1.0.27` 而实际跑 v1.0.28，本次一并钉到 `v1.0.29`，否则 `up -d` 会降级回会 OOM 的旧版。
+  **更正（2026-12-09）**：上面把这处漂移归因于「网页一键升级后 updater 未 pin 回写」，**这个归因是错的**。v1.0.28 是用 `PLATFORM_VERSION=v1.0.28 docker compose up -d` 手动升的，走的是临时环境变量，根本没经过网页一键升级，pin 步骤压根没触发。当时没区分「pin 逻辑失效」和「压根没走 pin 那条路」就下了结论。真正的缺陷见 EXEC-14。
   新增 `tests/test_transcription_decode.py::test_long_audio_is_transcribed_in_windows`、`::test_window_boundary_drops_overlap_duplicates`、`::test_window_takes_leading_context_but_does_not_duplicate`、`::test_language_detected_once_then_reused`、`::test_explicit_language_is_not_overridden`；前两条分别在旧实现上跑红于「只调用了 1 次，说明没有分窗口」与「每个窗口都重新检测语种（`[None, None, None, None, None]`）」再改绿。 · Regression: 全量 `1750 passed, 2 skipped`。
-- 遗留: MCP 边车容器仍跑 `v1.0.25`（比主版本落后 4 个版本），不在本次范围，需单独确认是否应该一起升级。
 - 遗留: 窗口化会削弱窗口边界的上下文（已用 5 秒重叠补偿）；`transcribe_window_seconds` 默认 300 秒，可用环境变量调整。
+- 后续: v1.0.30/v1.0.31 升级时又实测一次，2 个 110 分钟视频并发 cgroup 峰值 3.26GB、`oom_kill=0`、`restarts=0`，窗口化持续有效。
+
+### [x] EXEC-14 · 版本 pin 有两条路都没写盘，边车版本压根没人管（三个独立缺陷）
+
+- **状态**: 已修（v1.0.30 修前两个，v1.0.31 修第三个）
+- **类**: ARC-08（发布/升级门禁）
+- **症状**: NAS 上「升级成功了但 `.env` 还是旧版本」，以及「边车容器永远停在几个版本前」。两者叠加的实际后果是：**修好的代码用户根本用不到**——下次随便一次 `docker compose up -d` 就把服务降级回去。
+- **三个独立缺陷**（同一个症状，不同的错）:
+  1. **`scripts/upgrade.sh` 从不写盘。** 它用 `PLATFORM_VERSION=$TARGET docker compose up -d` 的临时环境变量升级，`.env` 一动不动。网页一键升级早就会 pin（`app/updater/versionstate.py`），命令行路径漏了整整一版。2026-12-08 NAS 上踩到：v1.0.27 跑着 v1.0.28。
+  2. **pin 只写 `PLATFORM_VERSION`。** compose 里边车是 `${PLATFORM_UPDATER_VERSION:-${PLATFORM_VERSION:-latest}}`，只要 `.env` 单独钉着一条旧的边车版本，边车就永远不跟着升。**2026-12-03 v1.0.12 起连续六次踩到**，每次都是手工补钉，根因一直挂着。旧边车镜像哪天被清掉，下次重建直接 `manifest unknown`，一键升级入口消失。
+  3. **探测边车镜像时漏了 `--profile updater`**（v1.0.30 修前两个时现场发现，比前两个更隐蔽）。`docker compose config` **默认不展开 profile 服务**，而边车挂在 profile `updater` 下 → 解析出的 image 是空串 → 探测恒为 `False` → pin 每次都「合理地」放弃写边车版本。日志说「目标版本没有配套边车镜像」，而那个 tag 在 GHCR 上明明存在，看起来像镜像没发出去，实际是探测自己问错了问题。
+- **修复**:
+  - `upgrade.sh` 在 `up -d` 之后调用新增的 `scripts/pin_env_version.py` 写回 `.env`（顺序刻意放在启动之后：升级失败不该改动 `.env`）。
+  - `write_pinned_version` 增加 `updater_version` 参数；`_do_pin` 先探测 `<repo>-updater:<target>` 是否存在，**存在才写**——没有配套镜像时跟着写会把边车钉到不存在的 tag，比不升级更重。
+  - 探测命令补 `--profile updater`，且把 `PLATFORM_UPDATER_VERSION` 一起覆盖成目标版本（否则永远在探 `.env` 里那条旧 tag，必然「存在」）。
+  - 顺带修掉一个让 CLI 直接崩的连带问题：`app/updater/__init__.py` 在导入期就 `from app.updater.service import app`，连带执行 `app.config.Settings()`；在部署目录里跑时 pydantic 把 `.env` 的 `PLATFORM_VERSION` 当未知字段抛 `ValidationError`，一个「写一行版本号」的工具被整条服务端配置链拖死。改为惰性导入，并把版本白名单正则抽到零依赖的 `app/core/version_re.py`。
+- **真机验收**（NAS，v1.0.30 → v1.0.31）:
+  - 修复前，在正在跑的边车容器里调 `_updater_image_available("v1.0.30")` → `False` + 日志「没有配套边车镜像」，`_do_pin` 返回 `{'ok': True, 'updater_pinned': False}`。
+  - 补上 `--profile` 后，**同一个容器**返回 `True`，`_do_pin` 返回 `{'ok': True, 'updater_pinned': True}`，`.env` 从 `PLATFORM_UPDATER_VERSION=v1.0.29` 变为 `v1.0.30`。两个键都在位。
+  - 五个容器全部 `v1.0.30`：api / worker / updater（主栈）+ MCP 边车（独立 compose 栈，从 `v1.0.25` 连升 5 个版本）。
+  - MCP 公网端点 `https://mcp.xsai5.xyz/healthz` → 200，隧道 `xingsuan-mcp-tunnel.service` `active`，容器内 `/api/system/version` 报 `v1.0.30`。
+  - 采集链路回归：抖音/B 站账号均 `active`「在线」，升级后 `sync` 任务照常跑完。
+- **测试**: 新增 11 条（`test_updater_version_pin.py` 6 条、`test_updater_sidecar.py` 4 条、`test_deployment_contract.py` 1 条）。四条关键断言都用**定向变异**验证过确实能抓住原 bug：去掉探测的 `PLATFORM_UPDATER_VERSION` 覆盖 → 红；去掉 pin 里的 updater 写入 → 红；把 `__init__` 改回即时导入 → 红；去掉 `--profile updater` → 红。· Regression: 全量 `1760 passed, 2 skipped`。
+- **为什么这个 case 值得记**: 三个缺陷里有**两个**只有真机能发现。单测里 `_compose` 是 monkeypatch 的假对象，「参数传对了但命令语义不对」（profile 不展开）根本看不出来；而缺陷 2 之所以连续六次没修，是因为每次都是「手工补钉好了，问题暂时消失」，症状被治好了，根因一直挂着。**手工绕过不能算修复。**
 
 ## P1 · 认证与外部写入
 
