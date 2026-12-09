@@ -372,6 +372,18 @@
 - 修复方向: 用 `comment_mode: off|gate|force` 取代含糊布尔；crawl 和 subscription 统一映射。
 - 关闭记录: 2026-10-18 · Evidence: `CrawlTask.comment_mode` + `app/services/comment_gate.py::enqueue_comment_jobs(mode=...)`；`tests/test_crawl_mode_consumption.py` 覆盖 off/gate/force，`tests/test_comment_policy.py` 覆盖共享策略；本机 Chromium 保存后 API 返回 `comment_mode=force`，截图 `docs/plans/evidence/2026-10-18-capabilities-scheduling/crawl-list-1440.png` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 938 passed, 1 skipped
 
+### [x] CRAWL-03 · 采集条目缺 `external_id` 会静默吞内容
+
+- 严重级别: P1
+- 架构根因: ARC-03
+- 计划任务: T2.2
+- 发现于: 2026-12-09 NAS 首次真实触发关键词采集（`crawl_task` 此前 0 行，这条链路从没跑过）
+- 证据: `app/modules/crawler/client.py` 里 `search_bilibili` 无条件写 `r.get("bvid", "")`（第 73 行），`search_douyin` 只判 `if not aw: continue` 不查 `aweme_id`（第 115 行），`search_xhs` 不查 `n.get("id")`（第 164 行）；只有 `kuaishou._normalize_feed` 做了 `if not photo_id: return None`。实测 B 站搜索「AI编程」20 条里 1 条 `bvid` 为空，入库成 `content_item.id=9941`，`external_id=''`、`url='https://www.bilibili.com/video/'`。
+- 影响: 两层。①死链——`url` 指不回任何作品，这条素材永远下载不了。②**静默吞内容**（真正严重）：`content_item` 上有唯一约束 `uq_content_item_platform_external_account (platform, external_id, account_id)`，空 id 命中它，此后**任何**同样没有 id 的作品都被 `_upsert` 判成「已存在」直接丢弃。所有无 id 条目共用一个身份，越抓越少，界面上只表现为「少了几条」。`crawl_run` 上就是 `fetched=20 / added=19` 这种差值。
+- 验收标准: 无 `external_id` 的条目在入库前被丢弃且留 WARNING；`fetched == added`（没有其他过滤时）；不产生死链；数字型 id（抖音）不被误杀。
+- 修复方向: 放在 `crawler.search()` 这个所有平台的唯一出口统一过滤，不逐平台补——逐平台补一定会漏下一个。
+- 关闭记录: 2026-12-09 · 发布 v1.0.32。Evidence: `tests/test_crawler_missing_external_id.py` 5 条通过，其中一条按真实响应复现（20 条里 1 条无 bvid）；**变异验证**把过滤函数改成直接返回原列表 → 3 条红（`test_search_drops_items_without_external_id`、`test_search_logs_how_many_were_dropped`、`test_bilibili_empty_bvid_never_reaches_upsert`），恢复后全绿。**v1.0.32 出厂镜像真机复验**：`fetched=17 / added=17`、`external_id=''` 0 条、死链 0 条，日志 `采集到 3 条没有 external_id 的条目，已丢弃`；`to_candidate=true` 时 `fetched=2/added=2` → 2 素材 + 2 下载任务 → 1.75GB / 2h24m 视频落盘（ffprobe 校验）。详见 `docs/plans/evidence/2026-12-09-crawl-chain-acceptance/`。 · Regression: `uv run pytest tests/ -q` -> 1765 passed, 2 skipped；NAS v1.0.32 上 `/api/system/version` = v1.0.32、`db_in_sync=true`、MCP 49 工具 + 3 资源可读、近 24h 失败任务 0。
+
 ### [x] CFG-01 · 全局同步随机区间对绝大多数订阅无效
 
 - 严重级别: P1
