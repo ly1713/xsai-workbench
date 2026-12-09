@@ -71,7 +71,7 @@
 - 现状：API 可以直接跑长同步；handler 用 `return` 表达失败；`job_queue`、`sync_run`、`crawl_run`、`media_asset` 各自维护状态，彼此不约束。
 - 目标：API 只提交命令；worker 执行；每个任务有统一 `JobOutcome`、重试分类、心跳、终态和领域运行记录；失败立即对账，不靠 30 分钟 janitor 猜。
 - 验收：任何业务失败都不能留下 `job=done`；任何 `running` 领域记录都能追溯到 job；API 重启不会留下永久 `running`。
-- 子问题：`EXEC-01`、`EXEC-02`、`EXEC-03`、`EXEC-05`、`EXEC-06`、`EXEC-08`、`EXEC-09`、`SYNC-01`、`SYNC-03`、`CRAWL-01`、`DATA-07`、`EXEC-10`、`EXEC-11`、`UI-20`、`UI-21`、`UI-22`、`UI-23`。
+- 子问题：`EXEC-01`、`EXEC-02`、`EXEC-03`、`EXEC-05`、`EXEC-06`、`EXEC-08`、`EXEC-09`、`EXEC-10`、`EXEC-11`、`EXEC-12`、`EXEC-13`、`EXEC-15`、`SYNC-01`、`SYNC-03`、`CRAWL-01`、`DATA-07`、`UI-20`、`UI-21`、`UI-22`、`UI-23`。
 - 结构性验证: 2026-10-18 · 新增命令入口 `app/application/commands/`；runner 统一 `JobOutcome` 终态；job/run 增加 heartbeat 与 job_id；`run_reconciler` 接入 worker 启动与周期对账；前端按 job/run 轮询；迁移 `0023_execution_plane.py`。
 - 关闭记录: 2026-10-18 · Evidence: `tests/test_execution_plane.py` -> 11 passed；本机 Chromium 手动同步显示“已提交同步任务 #1”，worker 后 `job=done/run=success`，采集 `job=done/run=success/fetched=50`，截图 `docs/plans/evidence/2026-10-18-execution-plane/` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 897 passed, 1 skipped
 
@@ -80,7 +80,7 @@
 - 现状：`SystemSetting`、环境变量、订阅字段和前端表单各自读值；有些字段有 UI 没消费者；有些全局默认永远被非空默认值覆盖。
 - 目标：建立类型化配置注册表与平台能力注册表；每个配置有默认值、作用域、消费者、校验和 UI 映射；订阅级用可空覆盖，而不是用 `False` 冒充“继承”。
 - 验收：删除一个配置或新增一个开关时，契约测试能指出没有消费者的字段；所有 UI 控件都能在后端找到实际读取点。
-- 子问题：`SEC-03`、`CFG-01`、`CFG-02`、`CFG-03`、`CFG-04`、`CFG-05`、`CFG-06`、`CFG-07`、`CFG-08`、`CFG-09`、`CFG-10`、`CFG-15`、`CFG-16`、`CFG-17`、`CFG-18`、`CFG-19`、`CFG-20`、`CFG-21`、`CFG-22`、`CFG-23`、`CFG-24`、`CFG-25`、`CFG-26`、`CFG-27`、`CFG-28`、`CFG-29`、`CFG-31`、`CFG-32`、`CFG-33`、`CFG-34`、`CFG-35`、`OBS-07`、`OBS-08`、`SYNC-01`、`CRAWL-01`、`CRAWL-02`、`SYNC-05`。
+- 子问题：`SEC-03`、`CFG-01`、`CFG-02`、`CFG-03`、`CFG-04`、`CFG-05`、`CFG-06`、`CFG-07`、`CFG-08`、`CFG-09`、`CFG-10`、`CFG-15`、`CFG-16`、`CFG-17`、`CFG-18`、`CFG-19`、`CFG-20`、`CFG-21`、`CFG-22`、`CFG-23`、`CFG-24`、`CFG-25`、`CFG-26`、`CFG-27`、`CFG-28`、`CFG-29`、`CFG-31`、`CFG-32`、`CFG-33`、`CFG-34`、`CFG-35`、`OBS-07`、`OBS-08`、`SYNC-01`、`CRAWL-01`、`CRAWL-02`、`CRAWL-03`、`CRAWL-04`、`SYNC-05`。
 - 结构性验证: 2026-10-18 · 秘密配置退出普通 KV：`/api/system/settings` 拒绝旧 `llm_*` 写入；旧配置只由启动时一次性认领进加密 `AiProvider`，运行期 `AiProvider`/`ModelAssignment` 是唯一来源；诊断改用 `crypto.key_is_configured()` 并报告真实来源。
 - 关闭记录: 2026-10-18 · Evidence: `tests/test_llm_settings.py` 写入拒绝用例通过；`tests/test_legacy_llm_migration.py` 验证密钥加密、无明文残留、重复启动不写库、缺密钥/缺模型名可操作错误、不可读旧密文可替换；隔离 Chromium 验收见 `docs/plans/evidence/2026-10-18-llm-single-route/result.json` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 995 passed, 1 skipped（缺 `mcp`）
 
@@ -99,7 +99,7 @@
 - 现状：存储根可空、可被直接删除；素材删除只删 DB 行、不删文件；失败下载可能留下半成品文件。
 - 目标：`StorageService` 是唯一路径解析入口；根目录有校验和引用保护；素材删除走“软删除 → worker 清理文件 → 物理删除”的可重试流程；启动/定时任务能发现孤儿文件。
 - 验收：无存储根时下载明确失败而不是写 CWD；删除被引用根返回 409；删除素材后文件、转录、分析记录一致清理或可恢复。
-- 子问题：`DATA-01`、`DATA-02`、`DATA-03`、`DATA-04`、`DATA-05`、`DATA-06`、`EXEC-07`、`UI-08`、`OPS-17`、`OPS-19`。
+- 子问题：`DATA-01`、`DATA-02`、`DATA-03`、`DATA-04`、`DATA-05`、`DATA-06`、`EXEC-07`、`INGEST-01`、`UI-08`、`OPS-17`、`OPS-19`。
 - 结构性验证: 2026-10-18 · `resolve_asset_dir()` 对空根、相对根、`..`、失效绑定一律抛 `StorageUnavailable`，不再回退 CWD；删除根先统计账号/订阅/素材引用并返回 409，PostgreSQL FK 迁移为 `RESTRICT`；素材删除走 `deleted_at -> delete_asset job -> worker 清理 -> 物理删除`，排队中的同素材任务在软删除时撤销，janitor 按素材恢复中断删除；孤儿扫描只读且只返回相对路径。2026-10-20 · 路径解析增加所属存储根 `resolve_asset_root()`，最终目录（含符号链接）必须仍在根内；删除服务以同一根判断“目标是根”，根级历史素材只清理已知文件；引用统计与运行期解析使用同一个默认根回退规则，NULL 绑定不再被误判为“零引用”。
 - 关闭记录: 2026-10-20 · Evidence: `uv run pytest tests/test_storage_lifecycle.py -q` -> 20 passed，新增默认根空 `relative_path` 保留其他文件、存储根内符号链接越界被拒绝、默认根隐式账号/订阅/历史素材引用阻止删除；`tests/test_migration_0024_storage_lifecycle.py` 1 passed（真实 PostgreSQL，`confdeltype=r`）；本机 Playwright Chromium 历史证据见 `docs/plans/evidence/2026-10-18-storage-lifecycle/report.md`，截图 `assets-list-1440.png`、`asset-detail-relative-1440.png`、`asset-hidden-after-delete-1440.png`、`referenced-root-409-390.png`；worker 后素材/转录/分析均 0 行、审计 completed · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 1106 passed, 0 skipped；`cd web && npm run build` 成功
 
@@ -350,6 +350,19 @@
 - 修复方向: 命令 payload 增加 `force`；缓存策略属于服务参数，不由 UI 猜测。
 - 关闭记录: 2026-10-18 · Evidence: `tests/test_execution_plane.py::test_manual_sync_force_reaches_service` 先写 creator 缓存再手动同步，fetch 次数仍加 1，证明 force 穿透；`test_followed_creators_api.py` 断言 payload `force: true` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 897 passed, 1 skipped
 
+### [x] EXEC-15 · 转录占满 worker 槽位时，采集/下载一条都领不到活
+
+- 严重级别: P1
+- 架构根因: ARC-02
+- 计划任务: T1.2
+- 发现于: 2026-12-09 NAS v1.0.32，用户在网页上点「立即采集」后队列里 crawl 一直 `queued`、页面无反应
+- 证据: `app/workers/runner.py` 当时只有 `worker_concurrency` 一个池（NAS 上配 2），每个槽都调 `queue.claim(db)` 不限类型；`NAS job_queue` 实测 `transcribe` 两条各跑近两小时（avg 863s / max 7886s），两个槽全被占住。`queue.claim` 的 `order_by(priority, id)` 只在**已经拿到行之后**排序，槽位不空时压根不会去领，所以给 crawl 提优先级没有任何用。第二层原因更隐蔽：`transcribe_parallel` 默认 1，转录任务在 `asyncio.to_thread` 里等 whisper 的 `threading.Semaphore`，于是两个「正在跑」的槽里有一个其实在空转等锁，却同样占着池子——**光调大 `worker_concurrency` 也不解决**，加上的新槽还是会被转录抢走。
+- 影响: 一条长转录能让采集、下载、评论、同步、指标刷新、AI 分析全部停摆数小时，且没有任何报错或告警；用户看到的是「点了没反应」，与真实原因（池子被占）完全对不上。
+- 验收标准: 长任务占满时短任务仍能领到活；长短任务的槽位数各自独立可配；存量部署只配了 `PLATFORM_WORKER_CONCURRENCY` 时升级后合计槽位不减少；有直系回归测试。
+- 修复方向: 把池子按**实测耗时量级**拆成两条独立计数的车道（HEAVY：转录/视频理解；LIGHT：其余全部），车道是 `queue.claim(job_types=...)` 的**领取范围**划分而不是排序划分；旧 `PLATFORM_WORKER_CONCURRENCY` 保留为回退，按 1:(n-1) 分摊。
+- 关闭记录: 2026-12-09 · 发布 v1.0.34。新增 `app/domain/jobs.py`（`LANE_HEAVY`/`LANE_LIGHT`/`HEAVY_JOB_TYPES`/`lane_of`/`job_types_for_lane`），分组依据是 NAS 生产库真实统计（`status IN ('done','dismissed')` 且 `locked_at IS NOT NULL`）：`transcribe` avg 863s、`understand_video` avg 317s 进长任务；`download` avg 仅 23s（max 416s 属慢链路个别）留在短任务。`runner.py` 改为 `_start_lane_loops()` 按车道起槽位、每条循环只在自己的类型集合里 `queue.claim(db, job_types=...)`；`lane_slots()` 支持两条新键独立配置、只配一条时另一条走默认、都没配时把旧 `worker_concurrency` 按 1:(n-1) 分摊且各车道下限 1（配 0/负数也不会把某类任务静默关死）。默认 (1, 3)。Evidence:`tests/test_worker_lanes.py` 15 条，其中 `test_crawl_claimable_while_transcribe_queue_is_backed_up` 是用户现象直系回归（8 条高优先级 transcribe 堆着，crawl 仍能领到），`test_light_lane_never_grabs_a_transcribe_even_if_it_is_the_only_job` 与 `test_heavy_lane_never_grabs_crawl` 钉双向隔离，`test_legacy_concurrency_is_split_not_dropped` 钉存量合计槽位不变；`tests/test_deployment_contract.py::test_compose_passes_lane_slots_to_worker` 钉 compose 透传（命令输出 `38 passed`，其中车道文件 `15 passed`）（漏了的表现是用户改了 `.env` 却不生效且无报错）。四次**变异验证**——两条车道都传 `list(HANDLERS)` → 红；`job_types_for_lane` 无视车道 → 红；`lane_slots()` 忽略旧 `worker_concurrency` → 红；compose 漏透传 → 红；恢复后全绿。**v1.0.34 NAS 真机**：worker 启动日志 `车道：长任务 1 槽（transcribe, understand_video），短任务 3 槽（analyze, breakdown, crawl, delete_asset, download, fetch_comments, probe_model, refresh_metrics, sync）`；验证时队列正好处于原故障形态（3 条 transcribe 在跑 + 3 条 sync 同时跑），在此状态下经 MCP 建真实采集任务，job 3143 `queued 06:06:05 → running 06:06:11 → done 06:06:17`（6 秒），`crawl_run` 13 记 `fetched=3 added=3` 并落 3 条真实作品（BV1qeaGz8EZ2 / BV1K5411m7bd / BV18VX5BsEX7）；旧版下这条 job 会一直排队到那条两小时的转录结束。详见 `docs/plans/evidence/2026-12-10-worker-lanes/`。 · Regression: `uv run pytest tests/ -q` -> 1799 passed, 2 skipped；NAS v1.0.34 上 `/api/system/version` = v1.0.34、`db_revision=db_head=0039`、`db_in_sync=true`，`.env` 已 pin `PLATFORM_VERSION=v1.0.34`，api/worker/updater/边车四个容器均在 v1.0.34。
+- 残留: 长任务车道本身**没有**在 v1.0.34 上跑通过一次成功的转录（验的是「转录占着槽时采集照样能跑」，不是「转录在新版跑得通」；转录在 NAS 上长期失败是另一条独立问题）。`understand_video` 只是按实测耗时被分进长任务车道，未真机跑过。把 `PLATFORM_WORKER_LIGHT_SLOTS` 调大后的资源压力未测，只在默认 (1,3) 下观察。只验了 bilibili 采集链路。
+
 ### [x] CRAWL-04 · MCP 能触发采集，但拿不回采集结果
 
 - 严重级别: P2
@@ -361,7 +374,7 @@
 - 验收标准: 有一个 MCP 工具能「给平台 + 关键词，直接返回匹配内容的标题/链接/作者/播放量，不落库、不建下载任务」。或者 `list_crawl_runs` 之外提供按 `task_id` 查本次抓到内容的接口（`ContentItem.source_kind='crawl' AND source_id=:task_id`）。
 - 修复方向: 优先加一个只读的「试搜」入口（直接调 `crawler.search()` 并返回，不入库）；退一步在 `search_assets` 里把 `media_asset` 改成外连接，并接受 `source_kind`/`source_id` 过滤。注意：试搜会真打平台接口，需要限流和账号 cookie 校验，不能做成无鉴权公网刷接口。
 - 现状说明: 这是**能力缺口**，不是回归，也不是 v1.0.32 引入的。采集链路本身正常（见 CRAWL-03 的验收证据）。
-- 关闭记录: 2026-12-09 · 发布 v1.0.33。按「修复方向」里优先的那条做了：新增两个只读工具。`search_platform`（`GET /api/skills/crawl-tasks/search`）试搜，直接把 `crawler.search()` 的结果返回给调用方，不落库、不建任务、不下载；没可用账号 409 并提示去登录，平台侧抓取失败 502。`list_crawled_contents`（`GET /api/skills/crawl-tasks/contents`）查 `source_kind='crawl'` 的内容，按 `source_id`（=`crawl_task.id`）可回溯「这个任务抓到了什么」，有没有 `media_asset` 行都能查到，有则带出 `asset_id`。两者同时挂在 admin REST 与 `sk-` Key 两条通道，登记进 `agent_manifest.SKILL_TOOLS`，MCP 侧为薄封装。**Evidence**：`tests/test_keyword_search.py` 18 条；三次**变异验证**——把 `list_crawled_contents` 改回内连接 `media_asset` → 5 红；让试搜偷偷落库 → 1 红；只回成功不回 `items` → 2 红；恢复后全绿。**v1.0.33 NAS 真机**：走真实 MCP `tools/call`，局域网与公网各跑一遍，试搜 9/9 通过（返回 5 条真实标题+BV 号+播放量）、「建任务→跑 worker→取结果」13/13 通过（`fetched=5 added=5`，`list_crawled_contents` 取回 5 条，`has_asset` 全 false）；对照组 `search_assets` 在同批内容上 `count=0`、交集 0，正是本缺陷的直接证明。公网鉴权：无 Key/错 Key → 401，有效 Key → 200。MCP 工具 49 → 51，老工具与 3 个 resource 均回归正常。详见 `docs/plans/evidence/2026-12-09-mcp-keyword-search/`。 · Regression: `uv run pytest tests/ -q` -> 1783 passed, 2 skipped；NAS v1.0.33 上 `/api/system/version` = v1.0.33、`db_in_sync=true`、`/healthz` 200、worker 正常。
+- 关闭记录: 2026-12-09 · 发布 v1.0.33。按「修复方向」里优先的那条做了：新增两个只读工具。`search_platform`（`GET /api/skills/crawl-tasks/search`）试搜，直接把 `crawler.search()` 的结果返回给调用方，不落库、不建任务、不下载；没可用账号 409 并提示去登录，平台侧抓取失败 502。`list_crawled_contents`（`GET /api/skills/crawl-tasks/contents`）查 `source_kind='crawl'` 的内容，按 `source_id`（=`crawl_task.id`）可回溯「这个任务抓到了什么」，有没有 `media_asset` 行都能查到，有则带出 `asset_id`。两者同时挂在 admin REST 与 `sk-` Key 两条通道，登记进 `agent_manifest.SKILL_TOOLS`，MCP 侧为薄封装。Evidence:`tests/test_keyword_search.py` 18 条；三次**变异验证**——把 `list_crawled_contents` 改回内连接 `media_asset` → 5 红；让试搜偷偷落库 → 1 红；只回成功不回 `items` → 2 红；恢复后全绿。**v1.0.33 NAS 真机**：走真实 MCP `tools/call`，局域网与公网各跑一遍，试搜 9/9 通过（返回 5 条真实标题+BV 号+播放量）、「建任务→跑 worker→取结果」13/13 通过（`fetched=5 added=5`，`list_crawled_contents` 取回 5 条，`has_asset` 全 false）；对照组 `search_assets` 在同批内容上 `count=0`、交集 0，正是本缺陷的直接证明。公网鉴权：无 Key/错 Key → 401，有效 Key → 200。MCP 工具 49 → 51，老工具与 3 个 resource 均回归正常。详见 `docs/plans/evidence/2026-12-09-mcp-keyword-search/`。 · Regression: `uv run pytest tests/ -q` -> 1783 passed, 2 skipped；NAS v1.0.33 上 `/api/system/version` = v1.0.33、`db_in_sync=true`、`/healthz` 200、worker 正常。
 - 残留: 只验了 bilibili。douyin / xhs / kuaishou / zhihu 走的是需要运行时签名或受管浏览器的另一条分支，未真机跑过——不能从 bilibili 通过推断它们也行。
 
 ### [x] CRAWL-01 · 关键词采集周期没有调度器

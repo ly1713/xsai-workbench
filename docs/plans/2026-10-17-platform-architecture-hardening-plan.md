@@ -494,7 +494,7 @@ def _seed_subscription_with_custom_root(session):
 - Produces: `complete_from_outcome(db, job, outcome)` 与 `fail_from_outcome(db, job, outcome)`。
 - Produces: `handler(db, payload, job=None) -> JobOutcome`。
 
-**Targets:** `EXEC-01`、`EXEC-02`、`EXEC-05`、`EXEC-06`、`EXEC-08`、`DATA-07`、`EXEC-10`
+**Targets:** `EXEC-01`、`EXEC-02`、`EXEC-05`、`EXEC-06`、`EXEC-08`、`DATA-07`、`EXEC-10`、`EXEC-15`
 
 - [ ] **Step 1: 写失败测试**
 
@@ -828,7 +828,7 @@ def test_every_setting_has_consumer():
 
 **Files:** `platform-api/app/domain/capabilities.py`、`app/api/crawl_tasks.py`、`app/api/skills.py`、`app/services/crawl_service.py`、`app/core/scheduler.py`、`app/modules/crawler/__init__.py`、`web/src/pages/Crawl.vue`、`web/src/pages/FollowedCreators.vue`
 
-**Targets:** `CFG-03`、`CFG-06`、`CFG-07`、`CFG-08`、`CFG-10`、`CFG-17`、`CRAWL-01`、`CRAWL-02`
+**Targets:** `CFG-03`、`CFG-06`、`CFG-07`、`CFG-08`、`CFG-10`、`CFG-17`、`CRAWL-01`、`CRAWL-02`、`CRAWL-03`、`CRAWL-04`
 
 **关键失败测试：**
 ```python
