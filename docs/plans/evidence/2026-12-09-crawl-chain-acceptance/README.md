@@ -1,6 +1,6 @@
 # 关键词采集链路真机验收（首次真实触发）
 
-**结论：整条链路跑通，同时查出一个会静默吞内容的缺陷并当场修掉。**
+**结论：整条链路跑通，同时查出一个会静默吞内容的缺陷并当场修掉，v1.0.32 出厂镜像上复验通过。**
 
 背景：`crawl_task` 表此前 **0 行**，`create_crawl_task` / `run_crawl_task` 这两个 MCP
 工具从来只有「能 list 出来、能通过鉴权」的记录，**没有任何一次真实执行**。所以
@@ -13,8 +13,8 @@
 | 项 | 值 |
 |---|---|
 | NAS | fnOS，`192.168.2.4` |
-| 版本 | v1.0.31（验收）→ v1.0.32（含本次修复） |
-| 入口 | MCP `http://192.168.2.4:9101/mcp`（远程 Agent 的真实入口） |
+| 版本 | v1.0.31（首次触发）→ **v1.0.32（含修复，出厂镜像复验）** |
+| 入口 | MCP `http://192.168.2.4:9101/mcp` + REST `/api/skills/*`（9100） |
 | 采集账号 | bilibili `众推帮`（id=2，`active`、`sync_enabled`） |
 | worker 并发 | 2 槽 |
 
@@ -22,23 +22,24 @@
 
 ```
 create_crawl_task → crawl job → run_crawl_task(worker) → crawler.search()
-  → content_item 入库 + creator_profile + raw_payload + 指标快照
+  → content_item 入库 + creator_profile + 指标快照
   → to_candidate 时建 media_asset + 入队 download
   → download handler 落盘
 ```
 
-### 1. MCP 工具建任务 + 触发
+### 1. 建任务 + 触发
 
 ```
-tools/call create_crawl_task {"platform":"bilibili","keyword":"AI编程","limit_per_run":20,...}
-  → isError: False, {"task_id": 1}
-tools/call run_crawl_task {"task_id": 1}
-  → isError: False, {"job_id": 3080, "status": "queued"}
+POST /api/skills/crawl-tasks {"platform":"bilibili","keyword":"AI编程","limit_per_run":20,...}
+  → {"task_id": 4}
+POST /api/skills/crawl-tasks/4/run
+  → {"job_id": 3089, "status": "queued"}
 ```
 
-✅ 两个工具在真实入口上可用，不是摆设。
+MCP 工具同源（同一个 `skill_*` 函数体），v1.0.32 上 `tools/list` 仍是 49 个工具，
+`create_crawl_task` / `run_crawl_task` 都在。
 
-### 2. worker 执行
+### 2. worker 执行（v1.0.31，修复前）
 
 ```
 crawl_run id=1  task_id=1  job_id=3080  account_id=2
@@ -74,47 +75,64 @@ bilibili / douyin / xhs 都没做。douyin 有 `if not aw: continue` 但不查 `
 **修法**：放在 `crawler.search()` 这个所有平台的唯一出口上统一过滤，不指望每个平台
 各自记得加。同时记 WARNING 说明丢了几条——静默丢内容是这条 bug 最难受的地方。
 
-### 4. 修复前后对比（同一台 NAS，同样的代码路径）
+### 4. v1.0.32 出厂镜像复验
+
+**这一节才是真正的验收**——上一节的前后对比跑的是 v1.0.31，修复只存在于本地代码。
+v1.0.32 发布后，用**出厂镜像**（`ghcr.io/ly1713/platform-api:v1.0.32`）重跑同一条链路：
+
+```
+docker exec platform-api-platform-worker-1 python /tmp/probe.py crawl
+2026-12-09 01:43:56 WARNING platform.crawl 采集到 3 条没有 external_id 的条目，已丢弃
+                              （平台=bilibili 关键词='AI编程'）；这类条目无法入库也无法生成链接
+```
+
+```
+crawl_run id=3  task_id=4  job_id=3089  status=success  fetched=17  added=17
+content_item(source_kind='crawl') = 17 条，其中 external_id='' 的 0 条
+url 不含 video/BV 的 0 条
+content_metric_snapshot 17 条、creator_profile(bilibili) 23 条
+```
+
+✅ **`fetched == added`，零空 id、零死链**。修复在出厂镜像上确实生效。
+
+`to_candidate=true` 再跑一次（keyword=露营, limit=2）：
+
+```
+crawl_run id=4  status=success  fetched=2  added=2
+media_asset 9798/9799 (download_status=pending)
+job_queue   3091/3092  (job_type=download)
+```
+
+### 5. 下载真的落盘（v1.0.32 出厂镜像）
+
+```
+handle_download(asset 9798) → job 3091 done
+media_asset 9798: download_status=done
+  relative_path=bilibili/众推帮/쏘베리Ssoberry/2026-12-09/BV18hhq6vES4
+  video_file=连续四天暴雨露营_自然ASMR_BV18hhq6vES4.mp4
+ffprobe: duration=8684.72s (2h24m)  size=1749360135 bytes (1.75 GB)
+```
+
+✅ **采集 → 入库 → 建候选 → 下载 → 落盘，端到端打通。**
+
+### 6. 修复前后对比
 
 | | fetched | added | 空 id 入库 |
 |---|---|---|---|
-| 修复前（keyword=AI编程, limit=20） | 20 | 19 | 1 条 |
-| 修复后（keyword=仓鼠, limit=3） | 3 | 3 | 0 条 |
-
-### 5. 下游各环节都真实产出
-
-```
-content_item (source_kind='crawl')     18 条   # 19 减掉删掉的脏数据
-content_metric_snapshot                18 条
-creator_profile (bilibili)             19 条
-```
-
-`to_candidate=false` 时 **0 条 media_asset** —— 开关生效，不会凭空造下载任务。
-`to_candidate=true` 时：
-
-```
-content 9958/9959/9960  →  media_asset 9795/9796/9797 (download_status=pending)
-                        →  job_queue 3085/3086/3087 (job_type=download)
-```
-
-### 6. 下载真的落盘
-
-```
-handle_download(asset_id=9795) → JobOutcome(ok=True)
-media_asset 9795: download_status=done
-  relative_path=bilibili/众推帮/小海豚玩具屋/2026-12-09/BV1zu4y1X7ub
-  video_file=🐹仓鼠逃离七彩水迷宫_ 最佳合辑_BV1zu4y1X7ub.mp4
-ffprobe: duration=2416.27s  size=768248375 bytes
-```
-
-✅ 768MB / 40 分钟的真实视频落盘。**采集 → 入库 → 建候选 → 下载 → 落盘，端到端打通。**
+| v1.0.31（修复前，AI编程/20） | 20 | 19 | 1 条 |
+| v1.0.32（出厂镜像，AI编程/20） | 17 | 17 | 0 条 |
+| v1.0.32（出厂镜像，露营/2） | 2 | 2 | 0 条 |
 
 ## 顺带确认的一个运维事实
 
-`worker_concurrency=2`，两个 110 分钟转录就把槽全占满，crawl / download /
-fetch_comments 全部在队列里等着。实测 crawl job 排队 6 分钟没被领取（不是死锁，
-`claim()` 逻辑正常，就是没空槽）。**长转录会阻塞采集，这是当前架构的实际行为**，
-不是 bug，但值得知道：想让采集及时，要么提高并发，要么转录别一次堆两条长视频。
+`worker_concurrency=2`（`app/config.py:139`），两个 110 分钟转录就把槽全占满，
+crawl / download / fetch_comments 全部在队列里等着。实测 crawl job 排队 6 分钟没被
+领取（不是死锁，`claim()` 用 `FOR UPDATE SKIP LOCKED`，逻辑正常，就是没空槽）。
+**长转录会阻塞采集，这是当前架构的实际行为**，不是 bug，但值得知道：想让采集及时，
+要么提高并发，要么转录别一次堆两条长视频。
+
+本次验收因此改用**只领 crawl / download 的临时探针**（`claim(job_types=['crawl'])`）
+在 worker 容器里执行，避免抢走长转录——这是验收手法，不是产品能力。
 
 ## 测试与变异验证
 
@@ -123,9 +141,35 @@ fetch_comments 全部在队列里等着。实测 crawl job 排队 6 分钟没被
 （`test_search_drops_items_without_external_id`、`test_search_logs_how_many_were_dropped`、
 `test_bilibili_empty_bvid_never_reaches_upsert`），恢复后全绿。全量 `1765 passed, 2 skipped`。
 
+## v1.0.32 升级与回归
+
+| 项 | 结果 |
+|---|---|
+| 主栈升级 | `pull` + `up -d` → api / worker / updater 全部 `ghcr.io/ly1713/platform-api:v1.0.32` |
+| `/api/system/version` | `v1.0.32`，`git_commit=b714b736`，`db_in_sync=true`（0039/0039） |
+| `.env` pin | `PLATFORM_VERSION=v1.0.32`、`PLATFORM_UPDATER_VERSION=v1.0.32`，`docker compose config` 解析一致 |
+| MCP 独立栈 | v1.0.31 → v1.0.32，49 工具、3 资源（1134/399/402 字符）全部可读，无效 Key 401 |
+| 回滚备份 | `src/.env.bak-*`、`platform-api-mcp/.env.bak-*` |
+| 冻结/恢复 | 升级前停 worker 把 2 个长转录放回队列（attempts 归 0），升级后自动恢复，预算没烧 |
+| 近 24h 失败任务 | 0 |
+
 ## 清理
 
-测试用的 crawl_task 1/2、队列里的 3084-3087、脏数据 `content_item 9941` 全部删除；
-三个测试素材走 `storage_lifecycle.complete_asset_deletion` 删除（含磁盘文件），
-空目录一并移除。素材库根目录恢复原状（原本只有抖音 archive 的博主目录，
-我建的 `bilibili/` 已不在了）。
+测试用的 `crawl_task` 4/5、`crawl_run` 3/4、`content_item(source_kind='crawl')` 19 条、
+`job_queue` 3089-3092 全部删除；两个测试素材（9798/9799）走
+`storage_lifecycle.complete_asset_deletion` 删除（含 1.75GB 磁盘文件），
+空的 `bilibili/众推帮/...` 目录一并移除。
+
+核对结果：
+
+```
+crawl_task=0  crawl_run=0  content_item(source_kind='crawl')=0
+/mnt/douyin-archive/bilibili  已不存在
+```
+
+## 未验证到的部分（如实记录）
+
+- **长视频转录（110 分钟级）仍未观察到跑完**。NAS 上 CPU 转录要 5–7 小时，
+  4 个任务（2054/3083/3088 + 恢复的 1875/1876）目前只能确认「在跑」。
+- **`handle_download` 的第二个任务（3092）没有跑完**：第一个已经证明落盘环节正常，
+  为省时间把第二个标为取消并清理。多任务并发下载的行为未单独验证。
