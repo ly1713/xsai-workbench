@@ -350,7 +350,7 @@
 - 修复方向: 命令 payload 增加 `force`；缓存策略属于服务参数，不由 UI 猜测。
 - 关闭记录: 2026-10-18 · Evidence: `tests/test_execution_plane.py::test_manual_sync_force_reaches_service` 先写 creator 缓存再手动同步，fetch 次数仍加 1，证明 force 穿透；`test_followed_creators_api.py` 断言 payload `force: true` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 897 passed, 1 skipped
 
-### [ ] CRAWL-04 · MCP 能触发采集，但拿不回采集结果
+### [x] CRAWL-04 · MCP 能触发采集，但拿不回采集结果
 
 - 严重级别: P2
 - 架构根因: ARC-03
@@ -361,6 +361,8 @@
 - 验收标准: 有一个 MCP 工具能「给平台 + 关键词，直接返回匹配内容的标题/链接/作者/播放量，不落库、不建下载任务」。或者 `list_crawl_runs` 之外提供按 `task_id` 查本次抓到内容的接口（`ContentItem.source_kind='crawl' AND source_id=:task_id`）。
 - 修复方向: 优先加一个只读的「试搜」入口（直接调 `crawler.search()` 并返回，不入库）；退一步在 `search_assets` 里把 `media_asset` 改成外连接，并接受 `source_kind`/`source_id` 过滤。注意：试搜会真打平台接口，需要限流和账号 cookie 校验，不能做成无鉴权公网刷接口。
 - 现状说明: 这是**能力缺口**，不是回归，也不是 v1.0.32 引入的。采集链路本身正常（见 CRAWL-03 的验收证据）。
+- 关闭记录: 2026-12-09 · 发布 v1.0.33。按「修复方向」里优先的那条做了：新增两个只读工具。`search_platform`（`GET /api/skills/crawl-tasks/search`）试搜，直接把 `crawler.search()` 的结果返回给调用方，不落库、不建任务、不下载；没可用账号 409 并提示去登录，平台侧抓取失败 502。`list_crawled_contents`（`GET /api/skills/crawl-tasks/contents`）查 `source_kind='crawl'` 的内容，按 `source_id`（=`crawl_task.id`）可回溯「这个任务抓到了什么」，有没有 `media_asset` 行都能查到，有则带出 `asset_id`。两者同时挂在 admin REST 与 `sk-` Key 两条通道，登记进 `agent_manifest.SKILL_TOOLS`，MCP 侧为薄封装。**Evidence**：`tests/test_keyword_search.py` 18 条；三次**变异验证**——把 `list_crawled_contents` 改回内连接 `media_asset` → 5 红；让试搜偷偷落库 → 1 红；只回成功不回 `items` → 2 红；恢复后全绿。**v1.0.33 NAS 真机**：走真实 MCP `tools/call`，局域网与公网各跑一遍，试搜 9/9 通过（返回 5 条真实标题+BV 号+播放量）、「建任务→跑 worker→取结果」13/13 通过（`fetched=5 added=5`，`list_crawled_contents` 取回 5 条，`has_asset` 全 false）；对照组 `search_assets` 在同批内容上 `count=0`、交集 0，正是本缺陷的直接证明。公网鉴权：无 Key/错 Key → 401，有效 Key → 200。MCP 工具 49 → 51，老工具与 3 个 resource 均回归正常。详见 `docs/plans/evidence/2026-12-09-mcp-keyword-search/`。 · Regression: `uv run pytest tests/ -q` -> 1783 passed, 2 skipped；NAS v1.0.33 上 `/api/system/version` = v1.0.33、`db_in_sync=true`、`/healthz` 200、worker 正常。
+- 残留: 只验了 bilibili。douyin / xhs / kuaishou / zhihu 走的是需要运行时签名或受管浏览器的另一条分支，未真机跑过——不能从 bilibili 通过推断它们也行。
 
 ### [x] CRAWL-01 · 关键词采集周期没有调度器
 
