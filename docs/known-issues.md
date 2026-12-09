@@ -350,6 +350,18 @@
 - 修复方向: 命令 payload 增加 `force`；缓存策略属于服务参数，不由 UI 猜测。
 - 关闭记录: 2026-10-18 · Evidence: `tests/test_execution_plane.py::test_manual_sync_force_reaches_service` 先写 creator 缓存再手动同步，fetch 次数仍加 1，证明 force 穿透；`test_followed_creators_api.py` 断言 payload `force: true` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 897 passed, 1 skipped
 
+### [ ] CRAWL-04 · MCP 能触发采集，但拿不回采集结果
+
+- 严重级别: P2
+- 架构根因: ARC-03
+- 计划任务: T2.2
+- 发现于: 2026-12-09 用户提问「这个搜索接口 MCP 是否可以调用呢」，真机核实（NAS v1.0.32）
+- 证据: `app/core/agent_manifest.py:83-88` 的 `search_assets` → `GET /api/skills/assets` → `app/api/skills.py:91` `select(MediaAsset, ContentItem).join(...)`。**内连接 `media_asset`** 是根因：没有素材行的内容在 MCP 上完全不可见。实测 `create_crawl_task(to_candidate=false)` + `run_crawl_task` → `list_crawl_runs` 显示 `fetched=3 / added=3`，但 `search_assets(platform=bilibili)` 返回 `count=0`；把 `to_candidate` 改成 `true` 重跑后，同样两个作品才出现在 `search_assets` 里（asset 9800/9801）。数据层也没有按任务查内容的接口：`ContentItem.source_id` 存了 `crawl_task.id`，但 `/api/assets` 与 `/api/skills/assets` 都不接受 `source_kind`/`source_id` 过滤（`app/api/assets.py:255-285` 只到 `source_kind`）。
+- 影响: 远程 Agent 的典型用法「搜一下 XX 平台最近有哪些热门」**做不到**——`search_assets` 是搜**素材库已有内容**（`MediaAsset join ContentItem`），不是搜平台。Agent 只能：①先建 task 并 `to_candidate=true`，强行把每条搜索结果都变成下载候选（会真的下视频、占磁盘），再 `search_assets` 读回来；②或者只拿 `list_crawl_runs` 看 `fetched/added` 这两个数字，**拿不到标题/链接/播放量**。`#7` 实测还留下 2 个 download 任务（3096/3097）指向已清理的素材。
+- 验收标准: 有一个 MCP 工具能「给平台 + 关键词，直接返回匹配内容的标题/链接/作者/播放量，不落库、不建下载任务」。或者 `list_crawl_runs` 之外提供按 `task_id` 查本次抓到内容的接口（`ContentItem.source_kind='crawl' AND source_id=:task_id`）。
+- 修复方向: 优先加一个只读的「试搜」入口（直接调 `crawler.search()` 并返回，不入库）；退一步在 `search_assets` 里把 `media_asset` 改成外连接，并接受 `source_kind`/`source_id` 过滤。注意：试搜会真打平台接口，需要限流和账号 cookie 校验，不能做成无鉴权公网刷接口。
+- 现状说明: 这是**能力缺口**，不是回归，也不是 v1.0.32 引入的。采集链路本身正常（见 CRAWL-03 的验收证据）。
+
 ### [x] CRAWL-01 · 关键词采集周期没有调度器
 
 - 严重级别: P1
