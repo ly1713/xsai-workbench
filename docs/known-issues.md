@@ -80,7 +80,7 @@
 - 现状：`SystemSetting`、环境变量、订阅字段和前端表单各自读值；有些字段有 UI 没消费者；有些全局默认永远被非空默认值覆盖。
 - 目标：建立类型化配置注册表与平台能力注册表；每个配置有默认值、作用域、消费者、校验和 UI 映射；订阅级用可空覆盖，而不是用 `False` 冒充“继承”。
 - 验收：删除一个配置或新增一个开关时，契约测试能指出没有消费者的字段；所有 UI 控件都能在后端找到实际读取点。
-- 子问题：`SEC-03`、`CFG-01`、`CFG-02`、`CFG-03`、`CFG-04`、`CFG-05`、`CFG-06`、`CFG-07`、`CFG-08`、`CFG-09`、`CFG-10`、`CFG-15`、`CFG-16`、`CFG-17`、`CFG-18`、`CFG-19`、`CFG-20`、`CFG-21`、`CFG-22`、`CFG-23`、`CFG-24`、`CFG-25`、`CFG-26`、`CFG-27`、`CFG-28`、`CFG-29`、`CFG-31`、`CFG-32`、`CFG-33`、`CFG-34`、`CFG-35`、`OBS-07`、`OBS-08`、`SYNC-01`、`CRAWL-01`、`CRAWL-02`、`CRAWL-03`、`CRAWL-04`、`SYNC-05`。
+- 子问题：`SEC-03`、`CFG-01`、`CFG-02`、`CFG-03`、`CFG-04`、`CFG-05`、`CFG-06`、`CFG-07`、`CFG-08`、`CFG-09`、`CFG-10`、`CFG-15`、`CFG-16`、`CFG-17`、`CFG-18`、`CFG-19`、`CFG-20`、`CFG-21`、`CFG-22`、`CFG-23`、`CFG-24`、`CFG-25`、`CFG-26`、`CFG-27`、`CFG-28`、`CFG-29`、`CFG-31`、`CFG-32`、`CFG-33`、`CFG-34`、`CFG-35`、`CFG-36`、`OBS-07`、`OBS-08`、`SYNC-01`、`CRAWL-01`、`CRAWL-02`、`CRAWL-03`、`CRAWL-04`、`SYNC-05`。
 - 结构性验证: 2026-10-18 · 秘密配置退出普通 KV：`/api/system/settings` 拒绝旧 `llm_*` 写入；旧配置只由启动时一次性认领进加密 `AiProvider`，运行期 `AiProvider`/`ModelAssignment` 是唯一来源；诊断改用 `crypto.key_is_configured()` 并报告真实来源。
 - 关闭记录: 2026-10-18 · Evidence: `tests/test_llm_settings.py` 写入拒绝用例通过；`tests/test_legacy_llm_migration.py` 验证密钥加密、无明文残留、重复启动不写库、缺密钥/缺模型名可操作错误、不可读旧密文可替换；隔离 Chromium 验收见 `docs/plans/evidence/2026-10-18-llm-single-route/result.json` · Regression: `uv run pytest tests/ -q --disable-warnings -rs` -> 995 passed, 1 skipped（缺 `mcp`）
 
@@ -1165,6 +1165,17 @@
 - 修复方向: 判据改为 `any(is_left_empty(...))` ＋ `not assigned_work`；保留「至少一个留空标记」是因为零行必须落到引导分支。新增两条反向回归测试分别锁住两个方向。
 - 关闭记录: [evidence:CFG-35] 2026-12-06 · Evidence: NAS 生产库（真实存量：`platform_account 2 / content_item 9873 / media_asset 9737 / job_queue 2410 / ai_model 44`）上以事务内改值 + 回滚的方式验证，生产数据一字未动（回滚后 `cover_classify` 仍是 `44/32 left_empty=False`）：修复前 `stage=no_assignment`、`title=分配工作模型`；修复后同一场景 `stage=ready_with_skips`、`title=已配置，所有加工步骤都留空`、`missing_work_types=[]`。`decide()` 对真实素材给出 `skip reason=left_empty slot=video_understanding`，`setup_hint` 为「视频理解已留空，这一步不运行（去「模型接入」分配就会跑）」。反向守卫 `test_fresh_install_with_no_rows_is_not_mistaken_for_all_left_empty` 证明零行新装仍落 `no_provider` 引导分支。· Regression: `cd platform-api && .venv/bin/python -m pytest tests/ -q` -> **1724 passed, 2 skipped**；`tests/test_model_access_api.py` 31 passed（含本轮两条新用例）。
 
+### [x] CFG-36 · 「自动转录 / 自动速览」默认关闭且埋在设置页阈值堆里：新装的库同步完一批视频是一库没有文字、不能检索的素材
+
+- 严重级别: P1
+- 架构根因: ARC-03
+- 计划任务: T2.1
+- 证据: 用户 2026-12-10 的原话：「我刚才发现一个问题 关于判类 转录 速览这些的自动化开关是在哪里打开关闭呢 一般是如何触发呢」，看完解释后追加：「这个藏的有些太深了 而且我觉得应该是默认打开的，你需要修改一下」。核对代码后确认这是两个独立缺陷叠在一起：① `app/core/process_settings.py` 的 `_DEFAULTS` 里 `process_auto_transcribe` / `process_auto_analyze` 都是 `(False, _BOOL)`；② 唯一能改它们的地方是「系统设置 → 视频理解」，夹在 `min_heat`、`budget`、`weight_like`、`top_pct` 等一堆阈值中间，用户查「为什么我的视频没有字幕」时根本不会翻到这里。默认关的原始理由「自动加工耗资源」在实现上仍然成立，但代价被算在了错的人头上：让素材动起来需要先知道那条路径。
+- 影响: 全新部署同步完一批视频后，看到的是一个没有文字、不能检索、也不能速览的素材库；而「让它开始加工」这个必做的决定被藏起来了。这是产品默认值把用户的默认期望（素材进来就能用）说反了。
+- 验收标准: 新库不写任何 `system_setting` 行时两个开关就是开的；开关在处理队列页顶部、首屏内可见，不用进设置页；点一下真落库且一次只改一个（切转录不许顺手改速览）；设置页原位置不再有第二个开关（一份配置一个写入点），只留指路牌；「速览开着但转录关着」「速览开着但没配文字分析模型」这两个「开关明明开着却没结果」的真实原因要在页面上说清。
+- 修复方向: `_DEFAULTS` 两键改 `True`（读取侧兜底值就是这个字典，所以存量部署升级后自动生效，**不需要迁移**）；新增 `web/src/pages/Pipeline.vue` 顶部 `.pq-auto-proc` 常驻条，两个 `role="switch"` 直接 `PUT /api/system/process-settings` 单键更新，且**不参与 5 秒轮询**（只在 `onMounted` 读一次，否则刚点的值会被下一次轮询用旧快照盖回去）；`Settings.vue` 删掉两个 `el-switch`、换成 `.proc-elsewhere` 指路牌，同时把这两个键从 `saveProcessSettings` 的 PUT body 里移除——整批写入若带上它们，用户改任何一个阈值都会覆盖回设置页打开那一刻的旧值。
+- 关闭记录: [evidence:CFG-36] 2026-12-10 · Evidence: 隔离实例（全新 SQLite `PLATFORM_DATA_DIR=/tmp/xsai-accept-autoproc/data`、`PLATFORM_SERVE_FRONTEND=true` 托管本轮 `npx vite build` 产物、`127.0.0.1:9322`，启动日志 `Running stamp_revision -> 0039`，**零模型供应商**）上跑真浏览器验收 `platform-api/scripts/acceptance_auto_process_toggle_ui.py`，真实鼠标事件驱动、断言全部以后端读回值为准 -> **30 项检查全 PASS**（`report.json`：`console_errors=[]`、`page_errors=[]`、`api_5xx=[]`）。关键实测：空库无 KV 行时 `GET /api/system/process-settings` 返回 `auto_transcribe=true, auto_analyze=true`；`.pq-auto-proc` 存在 1 个且 `bounding_box.y + height <= 1000`（1440×1000 首屏内，无需滚动）；真实点击关转录后读回 `auto_transcribe=false` 而 `auto_analyze` 仍 `true`，`.ui-switch.on` 由 2 变 1；再点恢复 `true`；关速览后读回 `auto_analyze=false` 而转录保持 `true`；转录关、速览开时出现「速览读的是转录文本，所以转录会照常跑」；零供应商实例上出现「速览会跳过：还没配文字分析模型。去模型接入分配 →」，速览一关即消失；设置页 `#pane-process` 内「自动转录 / 自动速览」只剩 1 条且是 `<a class="proc-elsewhere" href>`，该 pane 的 `.el-switch` 计数 0，真实点击指路牌后 `page.url` 以 `#/pipeline` 结尾；390px 下 `scrollWidth - clientWidth = 0` 且条形仍在。截图 6 张 + `README.md` 见 `platform-api/docs/plans/evidence/2026-12-10-auto-process-toggle/`。中间自查修正一条：第一轮 2 条 FAIL 是验收脚本定位范围问题（`el-tab-pane` 用 `v-show` 隐藏，未激活的「爆款拆解」tab 里有一个同名但不同义的「自动转录」仍在 DOM 中），断言限定 `#pane-process` 后通过，产品行为本身无误。· Regression: `cd platform-api && .venv/bin/python -m pytest tests/ -q` -> **1800 passed, 2 skipped**（基线 1724，本轮 +76 条来自此前已合入的批次）；`tests/test_account_storage_api.py` 4 passed（含重写的 `test_process_settings_auto_flags_roundtrip`，钉住新默认值与「只带一个键的 PUT 不得补齐另一个键」）；`tests/test_auto_process.py + tests/test_process_settings.py + tests/test_settings_registry_contract.py` -> 23 passed；`cd web && npx vite build` -> `✓ built`；`vue-tsc --noEmit` 错误行数与改动前**同为 156 行**（零新增）。改默认值顺带暴露了一条既有用例的耦合：`tests/test_pipeline_e2e.py::test_download_path_respects_inflight_budget` 用「`transcribe` job 数 == budget(3)」当「在途预算放行了 3 条工作流」的代理指标，默认开启后 8 条素材各自多入队一条本地转录，计数变 8 而报错——不是预算漏了。已在该用例里显式关掉两个自动加工键以隔离变量，`tests/test_pipeline_e2e.py` 15 passed。
+
 ### [x] CFG-33 · 「视频理解」留空被当成漏配：能不能留空取决于执行方，执行方是「平台自己跑」时界面根本不给留空选项
 
 - 严重级别: P1
@@ -1842,6 +1853,8 @@
 > 2026-10-20 更新：当前全量回归为 `1106 passed, 0 skipped`；对抗性复审新增 `SEC-14`、`DATA-06`，定向回归见各条关闭记录。
 >
 > 2026-12-05 更新：全量回归基线升至 `1665 passed, 2 skipped`（`cd platform-api && .venv/bin/python -m pytest tests/ -q`）。本轮新增 `UI-19`、`CFG-33` 两条已关闭条目，回归明细见各自关闭记录。
+
+> 2026-12-10 更新：全量回归基线升至 `1800 passed, 2 skipped`（`cd platform-api && .venv/bin/python -m pytest tests/ -q`）。本轮新增 `CFG-36`（自动转录 / 自动速览默认开启，开关搬到处理队列页顶部），回归明细见该条关闭记录。
 
 > 2026-12-06 更新：全量回归基线升至 `1724 passed, 2 skipped`（`cd platform-api && .venv/bin/python -m pytest tests/ -q`）。本轮新增 `CFG-34`、`CFG-35` 两条已关闭条目（四个模型槽位全部可留空，留空=跳过而非失败任务；只点过部分槽位也不再催配置），回归明细见各自关闭记录。
 
